@@ -407,6 +407,44 @@ details.ntfhelp summary{padding:11px 0;font-size:14px;font-weight:600;cursor:poi
 .rowbtns{display:flex;gap:10px}
 .rowbtns .btn{flex:1}
 .netinfo small .warn{color:var(--warn)}
+/* Werkzeuge unter dem Display: Screenshot, Aufnahme, Flipper finden */
+.stats{align-items:center}
+.lcdtools{display:flex;gap:2px;margin:-8px -4px -8px auto;flex:none} /* ragt nach oben/unten über: Zeile bleibt so flach wie vorher */
+.stats > span:not(.lcdtools){align-self:center}
+.tbtn{height:28px;min-width:30px;padding:0 6px;border-radius:calc(8px*var(--rs));display:inline-flex;align-items:center;justify-content:center;gap:5px;color:var(--muted)}
+.tbtn:active{background:var(--surface)}
+.tbtn .recdot{width:11px;height:11px;border-radius:50%;border:2px solid currentColor}
+.tbtn.on{color:var(--bad)}
+.tbtn.on .recdot{background:var(--bad);border-color:var(--bad);animation:blink 1s infinite}
+.tbtn b{font:600 11px var(--mono)}
+.tbtn b:empty{display:none}
+#findBtn.on{color:var(--accent-ink);animation:blink .8s infinite}
+@media (max-width:380px){#stLink{display:none}}
+button.bat{padding:4px 2px;margin:-4px -2px;border-radius:6px}
+button.bat:active{background:var(--surface)}
+/* Bild-Ansicht (Screenshot / GIF) */
+.mview{position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.78);display:flex;align-items:center;justify-content:center;padding:20px}
+.mview[hidden]{display:none}
+.mv-card{width:100%;max-width:520px;background:var(--surface);border-radius:calc(20px*var(--rs));padding:16px}
+.mv-card img{display:block;width:100%;height:auto;image-rendering:pixelated;border-radius:calc(8px*var(--rs));-webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto;pointer-events:auto}
+.mv-info{font:12px var(--mono);color:var(--muted);margin:8px 2px 0}
+.mv-btns{display:flex;gap:10px}
+.mv-btns .btn{flex:1}
+.mv-btns a.btn{display:flex;align-items:center;justify-content:center;text-decoration:none;color:var(--text)}
+.mv-hint{margin-top:10px}
+/* Akku-Verlauf */
+.bathead{display:flex;align-items:baseline;gap:12px;margin:2px 0 2px}
+.bathead b{font:650 34px/1.1 var(--sans);letter-spacing:-.02em}
+.bathead span{color:var(--muted);font-size:15px}
+.bhchart{position:relative;height:200px;margin:4px 0 6px;touch-action:none}
+.bhchart svg{display:block;width:100%;height:100%;overflow:visible}
+.bhtip{position:absolute;top:0;transform:translateX(-50%);background:var(--toast-bg);color:var(--toast-fg);font:600 12px var(--sans);padding:5px 8px;border-radius:8px;white-space:nowrap;pointer-events:none}
+.bhlegend{display:flex;gap:16px;font-size:12px;color:var(--muted);margin-bottom:6px}
+.bhlegend i{display:inline-block;width:14px;height:10px;margin-right:6px;vertical-align:-1px;border-radius:2px}
+.bhlegend i.ln{height:2px;vertical-align:3px;background:var(--accent)}
+.bhlegend i.chg{background:var(--good);opacity:.22}
+.fwsteps{background:var(--bg);border-radius:12px;padding:12px 12px 4px;margin:8px 0 4px}
+.fwsteps b{font-size:14px}
 /* ---------- Aussehen: Stil-Varianten ---------- */
 [data-grid=off] .lcd .grid{display:none}
 @media (orientation:portrait){:root[data-corners=square]{--pad:min(66vw,300px,37vh)}}
@@ -647,7 +685,7 @@ window.FRTheme = (function () {
     </div>
     <div class="meta">
       <div class="sig" id="sig" data-q="0" title="WLAN-Signal am Modul"><i></i><i></i><i></i><i></i><span id="rssi">–</span></div>
-      <div class="bat" id="bat" title="Akku des Flippers"><span class="batbody"><span class="batfill" id="batFill"></span></span><span id="batText">–</span></div>
+      <button class="bat" id="bat" type="button" aria-label="Akku des Flippers – Verlauf anzeigen"><span class="batbody"><span class="batfill" id="batFill"></span></span><span id="batText">–</span></button>
       <button class="iconbtn" id="locBtn" aria-label="Standort des Moduls" hidden>
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6.5-5.6-6.5-10.5a6.5 6.5 0 0 1 13 0C18.5 15.4 12 21 12 21z"/><circle cx="12" cy="10.5" r="2.4"/></svg>
       </button>
@@ -673,7 +711,8 @@ window.FRTheme = (function () {
         </div>
       </div>
     </div>
-    <div class="stats"><span id="stFps">– Bilder/s</span><span id="stPing">Ping –</span><span id="stLink">–</span></div>
+    <div class="stats"><span id="stFps">– Bilder/s</span><span id="stPing">Ping –</span><span id="stLink">–</span>
+      <span class="lcdtools"><button class="tbtn" id="shotBtn" type="button" aria-label="Screenshot vom Flipper-Bildschirm"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button><button class="tbtn rec" id="recBtn" type="button" aria-label="Bildschirm aufnehmen (GIF)"><i class="recdot"></i><b id="recTime"></b></button><button class="tbtn" id="findBtn" type="button" aria-label="Flipper finden (piepen lassen)"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5L6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg></button></span></div>
     <div class="emubar" id="emuBar" hidden>
       <span class="emu-dot"></span>
       <div class="emu-text"><b id="emuName">–</b><small id="emuState">wird emuliert</small></div>
@@ -760,6 +799,7 @@ window.FRTheme = (function () {
     <div class="loc-auto" id="locAuto" hidden></div>
     <div class="loc-actions">
       <button class="btn ghost" id="locGet" type="button">Jetzt orten</button>
+      <button class="btn ghost" id="locFind" type="button">Flipper piepen lassen</button>
       <a class="btn ghost" id="locMap" target="_blank" rel="noopener noreferrer" hidden>Auf der Karte</a>
     </div>
     <div class="loc-actions" id="locAdmin" hidden>
@@ -812,10 +852,42 @@ window.FRTheme = (function () {
     <div class="netlist folderlist" id="folderList"></div>
     <div class="progress" id="fileProg" hidden><i id="fileBar"></i></div>
     <p class="formmsg" id="fileMsg"></p>
+    <div class="fwsteps" id="fwSteps" hidden>
+      <b>So kommt das Update aufs Modul</b>
+      <ol class="ntfsteps">
+        <li>Am Board <b>BOOT</b> halten, kurz <b>RESET</b> drücken, BOOT nach etwa 2 Sekunden loslassen. Die App verliert jetzt die Verbindung – das ist richtig so.</li>
+        <li>Am Flipper: <b>Apps → GPIO → ESP Flasher → Manual Flash</b>.</li>
+        <li>Nur <b>FirmwareA</b> auswählen: <code>apps_data/esp_flasher/firmware.bin</code>. Alles andere leer lassen.</li>
+        <li><b>FLASH – slow</b>, warten bis „Done“, dann am Board <b>RESET</b> drücken.</li>
+      </ol>
+      <p class="note">Einstellungen, WLANs, Geräte und Rollen bleiben erhalten. Marauder (Firmware B) auch.</p>
+    </div>
     <button class="btn primary" id="fileSend" type="button">Senden</button>
   </div>
   <button class="btn ghost" id="fileClose" type="button">Schließen</button>
 </section>
+
+<section class="sheet" id="batSheet" aria-label="Akku des Flippers">
+  <div class="grabber"></div>
+  <div class="sheet-head"><h2>Akku des Flippers</h2></div>
+  <div class="bathead"><b id="bhPct">–</b><span id="bhState">–</span></div>
+  <p class="note" id="bhEst"></p>
+  <div class="seg" id="bhRange"><button data-h="24" type="button" class="on">24 Std</button><button data-h="72" type="button">3 Tage</button><button data-h="336" type="button">14 Tage</button></div>
+  <div class="bhchart" id="bhChart"><svg id="bhSvg" aria-label="Akkustand über die Zeit" role="img"></svg><div class="bhtip" id="bhTip" hidden></div></div>
+  <div class="bhlegend"><span><i class="ln"></i>Akkustand</span><span><i class="chg"></i>lädt</span></div>
+  <p class="note" id="bhNote"></p>
+  <button class="btn ghost" id="bhClose" type="button">Schließen</button>
+</section>
+
+<div class="mview" id="mview" hidden>
+  <div class="mv-card">
+    <img id="mvImg" alt="Flipper-Bildschirm">
+    <p class="mv-info" id="mvInfo"></p>
+    <div class="mv-btns"><button class="btn primary" id="mvShare" type="button">Teilen …</button><a class="btn ghost" id="mvSave" download="flipper.png">Speichern</a></div>
+    <p class="note mv-hint">Tipp: Bild gedrückt halten → „Zu Fotos hinzufügen“.</p>
+    <button class="btn ghost" id="mvClose" type="button">Schließen</button>
+  </div>
+</div>
 
 <section class="sheet looksheet" id="lookSheet" aria-label="Aussehen">
   <div class="grabber"></div>
@@ -1130,6 +1202,7 @@ jobs:
   <div class="field" id="lowBatField" style="margin-top:10px"><label for="fLowBatLevel">Ausschalten bei</label>
     <select id="fLowBatLevel"><option value="5">5 % oder weniger</option><option value="10">10 % oder weniger</option><option value="15">15 % oder weniger</option><option value="20">20 % oder weniger</option><option value="25">25 % oder weniger</option><option value="30">30 % oder weniger</option></select></div>
   <p class="note" id="lowBatNote"></p>
+  <div class="toggle"><div>Akku-Verlauf aufzeichnen<small>Ruht die Verbindung zum Flipper, liest das Modul den Akku alle 15 Minuten nach (kostet etwas Strom). Antippen der Akku-Anzeige oben zeigt den Verlauf.</small></div><input type="checkbox" id="fBatHist"></div>
 
   <div id="ledSec" hidden>
   <h3>LED am Modul</h3>
@@ -1170,6 +1243,14 @@ jobs:
 
   <h3>Als App auf dem Home-Bildschirm</h3>
   <p class="note" id="a2hs">In Safari auf <b>Teilen</b> tippen und <b>„Zum Home-Bildschirm“</b> wählen. Die Fernbedienung öffnet sich dann wie eine eigene App. Tipp: Öffne die Seite dafür über <b>http://flipper.local</b> – diese Adresse funktioniert im Modul-WLAN und im Heim-WLAN.</p>
+
+  <div data-need="admin">
+  <h3>Firmware-Update</h3>
+  <div class="netstate" id="updState">Installiert: –</div>
+  <button class="btn ghost" id="updCheck" type="button">Nach Updates suchen</button>
+  <button class="btn primary" id="updLoad" type="button" hidden>Update auf den Flipper laden</button>
+  <p class="note" style="margin-top:8px">Das Modul spielt ein Update nicht selbst auf: Die App lädt die neue <code>firmware.bin</code> von deiner Fernbedienungs-Seite im Internet und legt sie auf die SD-Karte des Flippers. Aufgespielt wird sie dann am Flipper mit dem ESP Flasher (die Schritte stehen nach dem Laden da). Dafür braucht das Handy Internet.</p>
+  </div>
 
   <div id="fwSection" hidden>
     <h3>Marauder</h3>
@@ -1684,6 +1765,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     document.querySelector(".controls").classList.toggle("nokeys", !may(P.keys));
     $("lowKeep").hidden = !may(P.power);
     $("emuStop").hidden = !may(P.cards);
+    $("findBtn").hidden = $("locFind").hidden = !may(P.keys);
     document.querySelectorAll("#sheet [data-need]").forEach(el => {
       el.hidden = !el.dataset.need.split(" ").some(n => may(P[n]));
     });
@@ -2322,6 +2404,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       }
     }
     ctx.putImageData(img, 0, 0);
+    if (rec) recFrame();
   }
 
   /* ---------- Status ---------- */
@@ -2463,6 +2546,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 
   function onResult(m) {
     if (m.k === "stream" && m.s !== 0) return toast("Der Flipper überträgt kein Bild (Fehler " + m.s + ")", true);
+    if (m.k === "find") return onFindResult(m);
     if (m.k !== "app") return;
     const name = (APPS.find(a => a[0] === m.a) || [0, m.a])[1];
     if (m.s === 0) toast(name + " gestartet");
@@ -2927,6 +3011,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 
   function openFiles() {
     haptic(); releaseAll();
+    if (!upBusy) { fwMode = false; $("fwSteps").hidden = true; }
     openSheetEl("fileSheet");
     renderFiles();
     if (files.length && !upBusy) showFolder(folder);
@@ -3009,7 +3094,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     });
   }
 
-  async function sendFiles() {
+  async function sendFiles(quiet) {
+    if (quiet !== true) quiet = false;
     if (upBusy) { send("w"); $("fileMsg").textContent = "Breche ab …"; return; }
     if (!wsOpen || link !== 2) return toast("Flipper ist nicht verbunden", true);
     const todo = files.filter(f => f.st !== "done");
@@ -3022,7 +3108,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       if ((folder + "/" + f.name).length > 154) return toast("Pfad zu lang: „" + f.name + "“ – Namen kürzen.", true);
     }
     const replace = todo.filter(f => names.has(f.name));
-    if (replace.length && !confirm(replace.length === 1 ? "„" + replace[0].name + "“ gibt es dort schon. Ersetzen?" :
+    if (replace.length && !quiet && !confirm(replace.length === 1 ? "„" + replace[0].name + "“ gibt es dort schon. Ersetzen?" :
       replace.length + " Dateien gibt es dort schon. Ersetzen?")) return;
     upBusy = true;
     const batch = {size: todo.reduce((a, f) => a + f.file.size, 0), done: 0};
@@ -3069,6 +3155,10 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       m.textContent = (ok === 1 ? "Gesendet" : ok + " Dateien gesendet") + (verified === ok ? " und geprüft" : "") + " nach " + disp(folder) + "." +
         (verified < ok ? " Der Flipper konnte keine Prüfsumme liefern – " + (ok - verified === 1 ? "eine Datei ist" : (ok - verified) + " Dateien sind") + " ungeprüft." : "");
     }
+    if (fwMode) {
+      fwMode = false;
+      if (ok && !failed) { $("fwSteps").hidden = false; m.textContent = "firmware.bin liegt auf dem Flipper" + (verified ? " (geprüft)" : "") + ". Jetzt am Flipper aufspielen:"; }
+    }
     if (ok) {
       for (const k in cardCache) delete cardCache[k]; // neue Karten in der Kartenliste zeigen
       toast(ok === 1 ? "Datei auf dem Flipper gespeichert" : ok + " Dateien auf dem Flipper gespeichert");
@@ -3076,7 +3166,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     renderFiles();
     if (wsOpen) showFolder(folder);
   }
-  $("fileSend").addEventListener("click", sendFiles);
+  $("fileSend").addEventListener("click", () => sendFiles());
 
   /* ---------- Toast ---------- */
   let toastTimer;
@@ -3864,6 +3954,386 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   $("ledTryNight").addEventListener("click", () => { haptic(); ledSend({preview: "night"}); toast("Die LED zeigt 6 Sekunden lang die Nacht"); });
   $("ledReset").addEventListener("click", () => { haptic(); ledSend({reset: true, save: true, preview: "conn"}); });
 
+  /* ---------- Flipper finden ----------
+     „F5“: Der Flipper piept, vibriert und blinkt fünfmal (alle 2,5 s). Nochmal tippen = aufhören. */
+  let findUntil = 0, findTimer = 0;
+  function findDone() { findUntil = 0; clearTimeout(findTimer); $("findBtn").classList.remove("on"); }
+  function findFlipper() {
+    haptic();
+    if (!may(P.keys)) return toast("Dafür fehlt dir das Recht „Flipper bedienen“.", true);
+    if (Date.now() < findUntil) { send("F0"); findDone(); return toast("Piepen beendet"); }
+    if (!wsOpen || !send("F5")) return toast("Keine Verbindung zum Modul", true);
+    findUntil = Date.now() + 5 * 2500 + 1500;
+    $("findBtn").classList.add("on");
+    clearTimeout(findTimer);
+    findTimer = setTimeout(findDone, findUntil - Date.now());
+  }
+  function onFindResult(m) {
+    if (!findUntil) return; // hat ein anderes Gerät angestoßen
+    if (m.s === 0) return toast("Der Flipper piept – folge dem Ton. Nochmal tippen beendet es.");
+    findDone();
+    toast(m.s === 65535 ? "Flipper ist nicht verbunden – außer Reichweite oder Akku leer?" : "Der Flipper kann gerade nicht piepen (Fehler " + m.s + ")", true);
+  }
+  $("findBtn").addEventListener("click", findFlipper);
+  $("locFind").addEventListener("click", findFlipper);
+
+  /* ---------- Screenshot und GIF-Aufnahme ----------
+     Bild in den aktuellen Display-Farben, vergrößert. GIF: jedes Bild vom Flipper mit seiner echten
+     Dauer, nur der geänderte Ausschnitt (klein), höchstens 30 s. */
+  let rec = null, recTick = 0, mvUrl = null, mvBlob = null, mvName = "";
+  const pad2 = (n) => String(n).padStart(2, "0");
+  function stamp() { const d = new Date(); return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate()) + "_" + pad2(d.getHours()) + pad2(d.getMinutes()) + pad2(d.getSeconds()); }
+  function fmtKB(n) { return n < 1024 ? n + " B" : (n / 1024).toFixed(n < 10240 ? 1 : 0).replace(".", ",") + " KB"; }
+  function takeShot() {
+    haptic();
+    if (!haveFrame || !img) return toast("Noch kein Bild vom Flipper", true);
+    const S = 4, B = 3, w = canvas.width, h = canvas.height;
+    const c = document.createElement("canvas");
+    c.width = (w + 2 * B) * S; c.height = (h + 2 * B) * S;
+    const x = c.getContext("2d");
+    x.imageSmoothingEnabled = false;
+    x.fillStyle = TH.palette(TH.current()).lcdOff;
+    x.fillRect(0, 0, c.width, c.height);
+    x.drawImage(canvas, B * S, B * S, w * S, h * S);
+    c.toBlob(b => { if (b) showMedia(b, "flipper_" + stamp() + ".png", "PNG · " + c.width + " × " + c.height + " · " + fmtKB(b.size)); }, "image/png");
+  }
+  function recFrame() {
+    const w = canvas.width, h = canvas.height;
+    if (w !== rec.w || h !== rec.h) { stopRec(); return toast("Bild wurde gedreht – Aufnahme beendet"); }
+    const px = new Uint32Array(img.data.buffer), idx = new Uint8Array(w * h);
+    for (let i = 0; i < idx.length; i++) idx[i] = px[i] === ON ? 1 : 0;
+    rec.frames.push({idx, t: performance.now()});
+    if (rec.frames.length >= 1200) stopRec();
+  }
+  function recShowTime() {
+    if (!rec) return;
+    const s = Math.floor((performance.now() - rec.t0) / 1000);
+    $("recTime").textContent = Math.floor(s / 60) + ":" + pad2(s % 60);
+    if (s >= 30) stopRec();
+  }
+  function startRec() {
+    if (!haveFrame || !img) return toast("Noch kein Bild vom Flipper", true);
+    const p = TH.palette(TH.current());
+    rec = {w: canvas.width, h: canvas.height, frames: [], t0: performance.now(), pal: [TH.rgb(p.lcdOff), TH.rgb(p.lcdOn)]};
+    recFrame();
+    $("recBtn").classList.add("on");
+    $("recBtn").setAttribute("aria-label", "Aufnahme beenden");
+    recShowTime();
+    recTick = setInterval(recShowTime, 250);
+    toast("Aufnahme läuft – bis zu 30 Sekunden");
+  }
+  function stopRec() {
+    if (!rec) return;
+    const r = rec, tEnd = performance.now();
+    rec = null;
+    clearInterval(recTick);
+    $("recBtn").classList.remove("on");
+    $("recBtn").setAttribute("aria-label", "Bildschirm aufnehmen (GIF)");
+    $("recTime").textContent = "";
+    // Dauer je Bild (Hundertstel), unveränderte Bilder zusammenfassen
+    const fr = [];
+    for (let i = 0; i < r.frames.length; i++) {
+      const f = r.frames[i], next = i + 1 < r.frames.length ? r.frames[i + 1].t : tEnd;
+      const box = fr.length ? diffBox(fr[fr.length - 1].idx, f.idx, r.w, r.h) : [0, 0, r.w - 1, r.h - 1];
+      const d = (next - f.t) / 10;
+      if (!box) { fr[fr.length - 1].d += d; continue; }
+      fr.push({idx: f.idx, box, d});
+    }
+    for (const f of fr) f.d = Math.max(2, Math.min(65535, Math.round(f.d)));
+    if (fr.length) fr[fr.length - 1].d = Math.max(fr[fr.length - 1].d, 60);
+    const S = 3, gif = gifEncode(fr, r.w, r.h, S, r.pal);
+    const secs = ((tEnd - r.t0) / 1000).toFixed(1).replace(".", ",");
+    showMedia(new Blob([gif], {type: "image/gif"}), "flipper_" + stamp() + ".gif",
+      "GIF · " + r.w * S + " × " + r.h * S + " · " + secs + " s · " + fr.length + (fr.length === 1 ? " Bild" : " Bilder") + " · " + fmtKB(gif.length));
+  }
+  function diffBox(a, b, w, h) {
+    let x0 = w, y0 = h, x1 = -1, y1 = -1;
+    for (let y = 0; y < h; y++) {
+      const o = y * w;
+      for (let x = 0; x < w; x++) {
+        if (a[o + x] !== b[o + x]) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; y1 = y; }
+      }
+    }
+    return x1 < 0 ? null : [x0, y0, x1, y1];
+  }
+  /* LZW für GIF (wie omggif) */
+  function gifLzw(minSize, data) {
+    const out = [], clear = 1 << minSize, eoi = clear + 1;
+    let next = eoi + 1, size = minSize + 1, cur = 0, shift = 0, table = new Map();
+    const emit = (c) => { cur |= c << shift; shift += size; while (shift >= 8) { out.push(cur & 255); cur >>>= 8; shift -= 8; } };
+    emit(clear);
+    let ib = data[0];
+    for (let i = 1; i < data.length; i++) {
+      const k = data[i], key = ib << 8 | k, c = table.get(key);
+      if (c !== undefined) { ib = c; continue; }
+      emit(ib);
+      if (next === 4096) { emit(clear); next = eoi + 1; size = minSize + 1; table = new Map(); }
+      else { if (next >= 1 << size) size++; table.set(key, next++); }
+      ib = k;
+    }
+    emit(ib); emit(eoi);
+    if (shift > 0) out.push(cur & 255);
+    return out;
+  }
+  function gifEncode(frames, w, h, S, pal) {
+    const out = [];
+    const b = (v) => out.push(v & 255), w16 = (v) => { b(v); b(v >> 8); }, str = (t) => { for (const ch of t) b(ch.charCodeAt(0)); };
+    str("GIF89a"); w16(w * S); w16(h * S); b(0x80); b(0); b(0);
+    for (const c of pal) { b(c[0]); b(c[1]); b(c[2]); }
+    b(0x21); b(0xFF); b(11); str("NETSCAPE2.0"); b(3); b(1); w16(0); b(0); // endlos wiederholen
+    for (const f of frames) {
+      const [x0, y0, x1, y1] = f.box, sw = (x1 - x0 + 1) * S, sh = (y1 - y0 + 1) * S;
+      b(0x21); b(0xF9); b(4); b(0x04); w16(f.d); b(0); b(0); // Bild stehen lassen, Dauer
+      b(0x2C); w16(x0 * S); w16(y0 * S); w16(sw); w16(sh); b(0);
+      const data = new Uint8Array(sw * sh);
+      for (let yy = 0; yy < sh; yy++) {
+        const row = (y0 + (yy / S | 0)) * w + x0, o = yy * sw;
+        for (let xx = 0; xx < sw; xx++) data[o + xx] = f.idx[row + (xx / S | 0)];
+      }
+      b(2);
+      const lz = gifLzw(2, data);
+      for (let i = 0; i < lz.length; i += 255) {
+        const n = Math.min(255, lz.length - i);
+        b(n);
+        for (let j = 0; j < n; j++) out.push(lz[i + j]);
+      }
+      b(0);
+    }
+    b(0x3B);
+    return new Uint8Array(out);
+  }
+  function showMedia(blob, name, info) {
+    if (mvUrl) URL.revokeObjectURL(mvUrl);
+    mvUrl = URL.createObjectURL(blob); mvBlob = blob; mvName = name;
+    $("mvImg").src = mvUrl;
+    $("mvSave").href = mvUrl; $("mvSave").download = name;
+    $("mvInfo").textContent = info;
+    let canShare = false;
+    try { canShare = !!(navigator.canShare && navigator.canShare({files: [new File([blob], name, {type: blob.type})]})); } catch (e) {}
+    $("mvShare").hidden = !canShare;
+    $("mview").hidden = false;
+  }
+  $("mvShare").addEventListener("click", async () => {
+    try { await navigator.share({files: [new File([mvBlob], mvName, {type: mvBlob.type})]}); }
+    catch (e) { if (e && e.name !== "AbortError") toast("Teilen ging nicht", true); }
+  });
+  $("mvClose").addEventListener("click", () => { $("mview").hidden = true; });
+  $("mview").addEventListener("click", e => { if (e.target === $("mview")) $("mview").hidden = true; });
+  $("shotBtn").addEventListener("click", takeShot);
+  $("recBtn").addEventListener("click", () => { haptic(); if (rec) stopRec(); else startRec(); });
+
+  /* ---------- Akku-Verlauf ----------
+     Das Modul merkt sich alle 10 Min den Akkustand (GET /api/battery). Linie = Akku, grün hinterlegt = lädt. */
+  let bhData = null, bhHours = 24, bhPts = [];
+  const WD = ["So", "Mo", "Di", "Mi", "Do", "Fr", "Sa"];
+  const CS_TXT = ["entlädt", "lädt", "voll (am Kabel)"];
+  function bhHead() {
+    const s = lastStatus, b = s && wsOpen && s.b >= 0 ? s.b : -1;
+    $("bhPct").textContent = b >= 0 ? b + " %" : "–";
+    $("bhState").textContent = b < 0 ? "nicht verbunden" : s.cs === 2 || (s.cs === 1 && b >= 100) ? "voll geladen" : s.cs === 1 ? "lädt" : "Akkubetrieb";
+  }
+  function bhEstimate(r) {
+    // Restlaufzeit: Gerade durch die letzten Punkte ohne Kabel (höchstens 6 Std zurück)
+    if (!r.length || r[r.length - 1][2] !== 0) return "";
+    const tEnd = r[r.length - 1][0], pts = [];
+    for (let i = r.length - 1; i >= 0 && r[i][2] === 0 && tEnd - r[i][0] <= 6 * 3600; i--) {
+      if (i < r.length - 1 && r[i + 1][0] - r[i][0] > 45 * 60) break;
+      pts.push(r[i]);
+    }
+    if (pts.length < 3 || tEnd - pts[pts.length - 1][0] < 40 * 60) return "";
+    const n = pts.length, mx = pts.reduce((a, p) => a + p[0], 0) / n, my = pts.reduce((a, p) => a + p[1], 0) / n;
+    let sxy = 0, sxx = 0;
+    for (const p of pts) { sxy += (p[0] - mx) * (p[1] - my); sxx += (p[0] - mx) * (p[0] - mx); }
+    const perH = sxx ? sxy / sxx * 3600 : 0;
+    if (perH > -0.15) return "Verbraucht gerade kaum Strom.";
+    const left = r[r.length - 1][1] / -perH;
+    const txt = left >= 48 ? "etwa " + Math.round(left / 24) + " Tage" : left >= 2 ? "etwa " + Math.round(left) + " Std" : "etwa " + Math.max(5, Math.round(left * 60 / 5) * 5) + " Min";
+    return "Reicht bei gleicher Nutzung noch " + txt + " (" + (-perH).toFixed(1).replace(".", ",") + " % pro Stunde).";
+  }
+  function bhFmt(t, withDay) {
+    const d = new Date(t * 1000);
+    return (withDay ? WD[d.getDay()] + " " + d.getDate() + ". " : "") + pad2(d.getHours()) + ":" + pad2(d.getMinutes());
+  }
+  function bhRender() {
+    const box = $("bhChart"), svg = $("bhSvg"), j = bhData;
+    const W = box.clientWidth || 340, H = box.clientHeight || 200, L = 34, R = 8, T = 8, B = 22;
+    const now = j.now || Math.floor(Date.now() / 1000), t0 = now - bhHours * 3600;
+    const X = (t) => L + (t - t0) / (now - t0) * (W - L - R), Y = (p) => T + (100 - p) / 100 * (H - T - B);
+    const r = j.r || [];
+    let first = r.findIndex(p => p[0] >= t0);
+    if (first < 0) first = r.length;
+    const pts = r.slice(Math.max(0, first - 1)).filter(p => p[0] <= now);
+    bhPts = pts.filter(p => p[0] >= t0);
+    let g = "";
+    for (const v of [0, 50, 100]) g += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + Y(v) + '" y2="' + Y(v) + '" stroke="var(--line)" stroke-width="1"/>' +
+      '<text x="' + (L - 6) + '" y="' + (Y(v) + 3.5) + '" text-anchor="end" font-size="10" fill="var(--faint)" font-family="var(--mono)">' + v + ' %</text>';
+    // Zeitachse: alle 6 Std (24 Std), sonst jeden bzw. jeden zweiten Tag um Mitternacht
+    const step = bhHours <= 24 ? 6 : bhHours <= 72 ? 24 : 48;
+    const d = new Date(t0 * 1000); d.setMinutes(0, 0, 0);
+    if (step >= 24) d.setHours(0); else d.setHours(Math.ceil(d.getHours() / step) * step);
+    for (let t = d.getTime() / 1000; t <= now; t += step * 3600) {
+      if (t < t0) continue;
+      const dd = new Date(t * 1000), x = X(t);
+      if (step >= 24 && dd.getHours() !== 0) continue;
+      g += '<line x1="' + x + '" x2="' + x + '" y1="' + T + '" y2="' + (H - B) + '" stroke="var(--line)" stroke-width="1"/>' +
+        '<text x="' + x + '" y="' + (H - 6) + '" text-anchor="middle" font-size="10" fill="var(--faint)" font-family="var(--mono)">' +
+        (step >= 24 ? WD[dd.getDay()] + " " + dd.getDate() + "." : pad2(dd.getHours()) + ":00") + "</text>";
+    }
+    // Laden hinterlegen, Linie mit Lücken (> 45 Min ohne Wert)
+    const GAP = 45 * 60;
+    let line = "", started = false, cs0 = -1;
+    const shade = (ta, tb) => {
+      const xa = Math.max(L, X(ta)), xb = X(tb);
+      if (xb > xa) g += '<rect x="' + xa.toFixed(1) + '" y="' + T + '" width="' + (xb - xa).toFixed(1) + '" height="' + (H - T - B) + '" fill="var(--good)" opacity=".16"/>';
+    };
+    for (let i = 0; i < pts.length; i++) { // Ladezeiten als ein Block je Stück
+      const p = pts[i], q = pts[i + 1], on = q && q[0] - p[0] <= GAP && p[2] > 0;
+      if (on && cs0 < 0) cs0 = p[0];
+      if (!on && cs0 >= 0) { shade(cs0, p[0]); cs0 = -1; }
+    }
+    for (let i = 0; i < pts.length; i++) {
+      const p = pts[i];
+      const x = Math.max(L, X(p[0])).toFixed(1), y = Y(p[1]).toFixed(1);
+      line += (started && i && p[0] - pts[i - 1][0] <= GAP ? "L" : "M") + x + " " + y;
+      started = true;
+    }
+    if (line) g += '<path d="' + line + '" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>';
+    const last = bhPts[bhPts.length - 1];
+    if (last) g += '<circle cx="' + X(last[0]) + '" cy="' + Y(last[1]) + '" r="4" fill="var(--accent)" stroke="var(--surface)" stroke-width="2"/>';
+    if (!bhPts.length) g += '<text x="' + ((L + W - R) / 2) + '" y="' + (H / 2) + '" text-anchor="middle" font-size="13" fill="var(--muted)">Noch keine Werte in diesem Zeitraum</text>';
+    g += '<g id="bhCross" visibility="hidden"><line id="bhX" y1="' + T + '" y2="' + (H - B) + '" stroke="var(--muted)" stroke-width="1"/><circle id="bhDot" r="4.5" fill="var(--accent)" stroke="var(--surface)" stroke-width="2"/></g>';
+    svg.setAttribute("viewBox", "0 0 " + W + " " + H);
+    svg.innerHTML = g;
+    bhRender.map = {X, Y, L, R, W, t0, now};
+    $("bhEst").textContent = bhEstimate(r);
+    const days = j.cap ? Math.round(j.cap / 144) : 0;
+    $("bhNote").textContent = (j.file ? "Das Modul merkt sich die letzten " + days + " Tage, auch über einen Neustart hinweg." :
+      "Das Modul merkt sich die letzten " + (days >= 1 ? days + (days === 1 ? " Tag" : " Tage") : "Stunden") + " – bis zum nächsten Neustart.") +
+      (j.on === false ? " Ruht die Verbindung, zeichnet es gerade nichts auf (Einstellungen → Energie → Akku-Verlauf)." : "");
+  }
+  function bhHover(e) {
+    const m = bhRender.map;
+    if (!m || !bhPts.length) return;
+    const rect = $("bhChart").getBoundingClientRect(), x = (e.clientX - rect.left) * (m.W / rect.width);
+    const t = m.t0 + (x - m.L) / (m.W - m.L - m.R) * (m.now - m.t0);
+    let best = bhPts[0];
+    for (const p of bhPts) if (Math.abs(p[0] - t) < Math.abs(best[0] - t)) best = p;
+    const px = m.X(best[0]), py = m.Y(best[1]);
+    $("bhCross").setAttribute("visibility", "visible");
+    $("bhX").setAttribute("x1", px); $("bhX").setAttribute("x2", px);
+    $("bhDot").setAttribute("cx", px); $("bhDot").setAttribute("cy", py);
+    const tip = $("bhTip");
+    tip.hidden = false;
+    tip.textContent = bhFmt(best[0], bhHours > 24) + " · " + best[1] + " % · " + CS_TXT[best[2]];
+    const tw = tip.offsetWidth, bx = px * rect.width / m.W;
+    tip.style.left = Math.max(tw / 2, Math.min(rect.width - tw / 2, bx)) + "px";
+  }
+  function bhHoverEnd() { const c = $("bhCross"); if (c) c.setAttribute("visibility", "hidden"); $("bhTip").hidden = true; }
+  ["pointerdown", "pointermove"].forEach(ev => $("bhChart").addEventListener(ev, bhHover));
+  ["pointerleave", "pointercancel"].forEach(ev => $("bhChart").addEventListener(ev, bhHoverEnd));
+  $("bhChart").addEventListener("pointerup", e => { if (e.pointerType !== "mouse") setTimeout(bhHoverEnd, 1500); });
+  $("bhRange").addEventListener("click", e => {
+    const b = e.target.closest("button[data-h]");
+    if (!b) return;
+    haptic();
+    bhHours = +b.dataset.h;
+    $("bhRange").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b));
+    if (bhData) bhRender();
+  });
+  async function openBattery() {
+    haptic(); releaseAll();
+    openSheetEl("batSheet");
+    bhHead();
+    $("bhEst").textContent = "";
+    $("bhNote").textContent = "Lade den Verlauf …";
+    try {
+      const r = await fetch("/api/battery", {cache: "no-store"});
+      const j = await r.json();
+      if (!j.ok) throw new Error(j.error || "Fehler " + r.status);
+      bhData = j;
+      bhRender();
+    } catch (e) { $("bhNote").textContent = "Verlauf nicht verfügbar: " + (e.message || e); }
+  }
+  $("bat").addEventListener("click", openBattery);
+  $("bhClose").addEventListener("click", closeSheets);
+
+  /* ---------- Firmware-Update ----------
+     Die App holt version.json und firmware.bin von der Fernbedienungs-Seite (GitHub Pages), prüft
+     Größe und MD5 und legt die Datei mit dem normalen Datei-Upload nach apps_data/esp_flasher. */
+  const PAGE_DEFAULT = "https://pilzexperte2246.github.io/flipper/", FW_DIR = "/ext/apps_data/esp_flasher";
+  let fwInfo = null, fwInstalled = "", fwPage = "", fwMode = false;
+  function pageBase() {
+    let u = fwPage || (REMOTE ? location.origin + location.pathname.replace(/[^/]*$/, "") : "") || PAGE_DEFAULT;
+    return u.endsWith("/") ? u : u + "/";
+  }
+  function verCmp(a, b) {
+    const pa = String(a).split(".").map(Number), pb = String(b).split(".").map(Number);
+    for (let i = 0; i < 3; i++) { const d = (pa[i] || 0) - (pb[i] || 0); if (d) return d; }
+    return 0;
+  }
+  function updIdle() {
+    $("updState").className = "netstate";
+    $("updState").innerHTML = "Installiert: <b>" + esc(fwInstalled || "–") + "</b>";
+    $("updLoad").hidden = true;
+    fwInfo = null;
+  }
+  async function checkUpdate() {
+    haptic();
+    const st = $("updState");
+    st.className = "netstate"; st.textContent = "Suche …";
+    $("updLoad").hidden = true;
+    try {
+      const r = await fetch(pageBase() + "version.json?t=" + Date.now(), {cache: "no-store"});
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      const j = await r.json();
+      if (!/^\d+\.\d+\.\d+$/.test(j.version || "") || !/^[0-9a-f]{32}$/.test(j.md5 || "") || !(j.size > 100000)) throw new Error("ungültige Versionsdatei");
+      fwInfo = j;
+      const newer = verCmp(j.version, fwInstalled) > 0;
+      st.className = "netstate" + (newer ? " ok" : "");
+      st.innerHTML = "Installiert: <b>" + esc(fwInstalled || "–") + "</b> · Neueste: <b>" + esc(j.version) + "</b>" + (newer ? " – Update verfügbar" : " – du bist aktuell");
+      const b = $("updLoad");
+      b.hidden = false;
+      b.className = "btn " + (newer ? "primary" : "ghost");
+      b.textContent = newer ? "Update " + j.version + " auf den Flipper laden" : "Version " + j.version + " trotzdem auf den Flipper laden";
+    } catch (e) {
+      st.className = "netstate bad";
+      st.textContent = "Keine Antwort von " + pageBase() + " (" + (e.message || e) + "). Das Handy braucht dafür Internet – im WLAN des Moduls gibt es keins; über das Heim-WLAN oder den Fernzugriff geht es.";
+    }
+  }
+  async function loadUpdate() {
+    if (!fwInfo) return;
+    haptic();
+    if (!wsOpen || link !== 2) return toast("Flipper ist nicht verbunden", true);
+    if (upBusy) return toast("Es wird gerade schon eine Datei gesendet", true);
+    const b = $("updLoad"), label = b.textContent;
+    b.disabled = true; b.textContent = "Lade firmware.bin …";
+    try {
+      const dir = await listDir(FW_DIR);
+      if (dir.status === 7) throw new Error("auf der SD-Karte fehlt der Ordner apps_data/esp_flasher – ist die App „ESP Flasher“ auf dem Flipper?");
+      const r = await fetch(pageBase() + "firmware.bin?v=" + encodeURIComponent(fwInfo.version), {cache: "no-store"});
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      const buf = new Uint8Array(await r.arrayBuffer());
+      if (buf.length !== fwInfo.size) throw new Error("Größe stimmt nicht");
+      if (buf[0] !== 0xE9) throw new Error("das ist keine ESP32-Firmware");
+      const sum = md5(buf);
+      if (sum !== fwInfo.md5) throw new Error("Prüfsumme stimmt nicht – Download kaputt");
+      files = [{file: new File([buf], "firmware.bin"), name: "firmware.bin", buf, md5: sum, st: ""}];
+      fwMode = true;
+      $("fwSteps").hidden = true;
+      $("fileMsg").textContent = ""; $("fileMsg").className = "formmsg";
+      openSheetEl("fileSheet");
+      folderItems = dir.status === 0 ? dir.items : [];
+      await showFolder(FW_DIR);
+      sendFiles(true);
+    } catch (e) {
+      toast("Update konnte nicht geladen werden: " + (e.message || e), true);
+    } finally {
+      b.disabled = false; b.textContent = label;
+    }
+  }
+  $("updCheck").addEventListener("click", checkUpdate);
+  $("updLoad").addEventListener("click", loadUpdate);
+
   /* ---------- Aussehen (Farben und Form) ----------
      Die Werte rechnet FRTheme im <head>. Hier: das Blatt „Aussehen“, die Display-Farben fürs Bild
      und der Abgleich mit dem Modul (GET/POST /api/ui, schreiben nur Admin; die neuere Änderung gewinnt). */
@@ -4060,6 +4530,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       else { $("fWakeEvery").value = every; $("fWakeUnit").value = "1"; }
       $("fWakeWin").value = j.wake_window || 25;
       $("fLowBat").checked = !!j.lowbat_off;
+      $("fBatHist").checked = j.bat_hist !== false;
+      fwInstalled = j.version || ""; fwPage = j.remote_page || ""; updIdle();
       $("fLowBatLevel").value = j.lowbat_level || 10;
       lowBatBoot = j.chip === "esp32s2" ? "BOOT oder RESET" : "RESET";
       $("fwSection").hidden = !j.other;
@@ -4146,6 +4618,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       wake_every: wakeEverySec(),
       wake_window: Number($("fWakeWin").value),
       lowbat_off: $("fLowBat").checked,
+      bat_hist: $("fBatHist").checked,
       lowbat_level: Number($("fLowBatLevel").value),
       sta_enabled: $("fStaOn").checked,
       plan_from: pf >= 0 ? pf : 1380,

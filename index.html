@@ -445,6 +445,41 @@ button.bat:active{background:var(--surface)}
 .bhlegend i.chg{background:var(--good);opacity:.22}
 .fwsteps{background:var(--bg);border-radius:12px;padding:12px 12px 4px;margin:8px 0 4px}
 .fwsteps b{font-size:14px}
+/* Dateien (Verwalten) */
+.folderlist{max-height:min(42dvh,340px)}
+.crumbrow .mini#folderNew{flex:none}
+.filerow{display:flex;align-items:center;gap:10px;padding:8px 6px 8px 10px;border-radius:8px;cursor:pointer}
+.filerow:active{background:var(--surface2)}
+.filerow .fico{flex:none;width:30px;height:30px;border-radius:calc(8px*var(--rs));display:grid;place-items:center;background:var(--surface);color:var(--accent-ink);font:700 9px var(--mono)}
+.filerow .netinfo b{font-size:14px}
+.filerow .more{flex:none;width:32px;height:32px;border-radius:8px;color:var(--muted);font-size:18px;line-height:1}
+.fv-head{display:flex;align-items:center;gap:12px;margin-bottom:8px}
+.fv-ico{flex:none;width:44px;height:44px;border-radius:calc(11px*var(--rs));display:grid;place-items:center;background:var(--bg);color:var(--accent-ink);font:700 11px var(--mono)}
+.fv-name{min-width:0;display:flex;flex-direction:column}
+.fv-name b{font-size:16px;word-break:break-all}
+.fv-name small{color:var(--muted);font:12px var(--mono);margin-top:2px;word-break:break-all}
+.fvtext{max-height:34dvh;overflow:auto;font-size:11px;line-height:1.45;margin:6px 0}
+.fvbtns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px}
+.fvbtns .btn{margin:0;height:44px;font-size:15px}
+.fvbtns #fvOpen{grid-column:1/-1}
+/* Fernbedienungen */
+.rclist{max-height:min(46dvh,380px);overflow-y:auto;min-height:80px}
+.rcrow{display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line);padding:10px 4px;cursor:pointer;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+.rcrow.sending{background:var(--accent-soft)}
+.rcrow .netinfo b{font-size:15px}
+.rcrow .send{flex:none;height:34px;padding:0 14px;border-radius:calc(10px*var(--rs));background:var(--surface2);font-weight:650;font-size:14px}
+.rcrow .star{width:36px;height:36px}
+.rcgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:4px 0 12px;max-height:min(50dvh,420px);overflow-y:auto;padding:2px}
+.rckey{position:relative;min-height:64px;border-radius:calc(16px*var(--rs));background:radial-gradient(circle at 50% 30%,var(--back1),var(--back2));box-shadow:inset 0 1px 0 var(--hl),0 4px 12px var(--sh);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:8px 6px;color:var(--key);font-size:13px;font-weight:600;line-height:1.15;text-align:center;touch-action:none;-webkit-user-select:none;user-select:none;word-break:break-word}
+.rckey svg{width:22px;height:22px}
+.rckey.pressed{background:radial-gradient(circle at 50% 30%,var(--accent-hi),var(--accent));color:var(--on-accent)}
+.rckey.fav::after{content:"★";position:absolute;top:5px;right:8px;font-size:12px;color:var(--accent-ink)}
+.rckey.power{color:var(--bad)}
+[data-look=flat] .rckey{background:var(--surface2);box-shadow:none}
+[data-look=line] .rckey{background:transparent;box-shadow:inset 0 0 0 1.5px var(--faint)}
+[data-look=flat] .rckey.pressed,[data-look=line] .rckey.pressed{background:var(--accent)}
+.rcstar-on .rckey,.rcstar-on .rcrow .send{outline:1.5px dashed var(--accent-35);outline-offset:-3px}
 /* ---------- Aussehen: Stil-Varianten ---------- */
 [data-grid=off] .lcd .grid{display:none}
 @media (orientation:portrait){:root[data-corners=square]{--pad:min(66vw,300px,37vh)}}
@@ -689,7 +724,7 @@ window.FRTheme = (function () {
       <button class="iconbtn" id="locBtn" aria-label="Standort des Moduls" hidden>
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6.5-5.6-6.5-10.5a6.5 6.5 0 0 1 13 0C18.5 15.4 12 21 12 21z"/><circle cx="12" cy="10.5" r="2.4"/></svg>
       </button>
-      <button class="iconbtn" id="fileBtn" aria-label="Datei an den Flipper senden">
+      <button class="iconbtn" id="fileBtn" aria-label="Dateien auf dem Flipper">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3"/><path d="M7 8l5-5 5 5"/><path d="M4 15v3a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3v-3"/></svg>
       </button>
       <button class="iconbtn" id="settingsBtn" aria-label="Einstellungen">
@@ -745,7 +780,7 @@ window.FRTheme = (function () {
   </section>
 
   <div class="bottom">
-    <div class="apps-label" id="favsLabel">Karten</div>
+    <div class="apps-label" id="favsLabel">Schnellwahl</div>
     <nav class="apps" id="favs"></nav>
     <div class="apps-label" id="appsLabel">App starten</div>
     <nav class="apps" id="apps"></nav>
@@ -837,19 +872,18 @@ window.FRTheme = (function () {
   <button class="btn ghost" id="locClose" type="button">Schließen</button>
 </section>
 
-<section class="sheet" id="fileSheet" aria-label="Datei an den Flipper">
+<section class="sheet" id="fileSheet" aria-label="Dateien auf dem Flipper">
   <div class="grabber"></div>
-  <div class="sheet-head"><h2>Datei an den Flipper</h2></div>
-  <p class="note" style="margin-bottom:10px">Schick Dateien vom Handy auf die SD-Karte des Flippers – z. B. Sub-GHz (.sub), NFC (.nfc), RFID (.rfid), Infrarot (.ir), iButton (.ibtn), BadUSB-Skripte (.txt) oder Apps (.fap).</p>
+  <div class="sheet-head"><h2>Dateien auf dem Flipper</h2></div>
+  <div class="folderchips" id="folderChips"></div>
+  <div class="crumbrow"><button class="mini" id="folderUp" type="button" aria-label="Ordner nach oben">↑</button><span class="crumb" id="folderPath">/ext</span><button class="mini" id="folderNew" type="button" aria-label="Neuer Ordner">+ Ordner</button></div>
+  <div class="netlist folderlist" id="folderList"></div>
   <input type="file" id="fileInput" multiple hidden>
-  <button class="btn ghost" id="filePick" type="button">Dateien auswählen</button>
+  <button class="btn ghost" id="filePick" type="button">Dateien vom Handy hochladen …</button>
+  <p class="note" style="margin-top:8px">Tippe eine Datei an, um sie anzusehen, aufs Handy zu laden, umzubenennen oder zu löschen. Hochladen geht in den gerade offenen Ordner (Sub-GHz, NFC, RFID, Infrarot, iButton, BadUSB, Apps …).</p>
   <div id="fileBox" hidden>
-    <div style="height:12px"></div>
+    <h3>Hochladen</h3>
     <div class="netlist" id="fileList"></div>
-    <h3>Zielordner</h3>
-    <div class="folderchips" id="folderChips"></div>
-    <div class="crumbrow"><button class="mini" id="folderUp" type="button" aria-label="Ordner nach oben">↑</button><span class="crumb" id="folderPath">/ext</span></div>
-    <div class="netlist folderlist" id="folderList"></div>
     <div class="progress" id="fileProg" hidden><i id="fileBar"></i></div>
     <p class="formmsg" id="fileMsg"></p>
     <div class="fwsteps" id="fwSteps" hidden>
@@ -877,6 +911,38 @@ window.FRTheme = (function () {
   <div class="bhlegend"><span><i class="ln"></i>Akkustand</span><span><i class="chg"></i>lädt</span></div>
   <p class="note" id="bhNote"></p>
   <button class="btn ghost" id="bhClose" type="button">Schließen</button>
+</section>
+
+<div class="mview" id="fview" hidden>
+  <div class="mv-card">
+    <div class="fv-head"><span class="fv-ico" id="fvIco"></span><div class="fv-name"><b id="fvName">–</b><small id="fvInfo"></small></div></div>
+    <pre class="info fvtext" id="fvText" hidden></pre>
+    <p class="formmsg" id="fvMsg"></p>
+    <div class="fvbtns">
+      <button class="btn primary" id="fvOpen" type="button" hidden>Öffnen</button>
+      <button class="btn ghost" id="fvShow" type="button">Inhalt anzeigen</button>
+      <button class="btn ghost" id="fvDown" type="button">Aufs Handy laden</button>
+      <button class="btn ghost" id="fvRen" type="button">Umbenennen</button>
+      <button class="btn danger" id="fvDel" type="button">Löschen</button>
+    </div>
+    <button class="btn ghost" id="fvClose" type="button">Schließen</button>
+  </div>
+</div>
+
+<section class="sheet" id="rcSheet" aria-label="Fernbedienungen">
+  <div class="grabber"></div>
+  <div class="sheet-head"><h2 id="rcTitle">Fernbedienungen</h2><button class="mini" id="rcBack" type="button" hidden>‹ Liste</button></div>
+  <div class="seg" id="rcSeg" style="grid-template-columns:repeat(2,1fr)"><button data-k="f" type="button" class="on">Infrarot</button><button data-k="s" type="button">Sub-GHz</button></div>
+  <div id="rcBrowse">
+    <div class="crumbrow"><button class="mini" id="rcUp" type="button" aria-label="Ordner nach oben">↑</button><span class="crumb" id="rcPath">/ext/infrared</span></div>
+    <div class="cardlist rclist" id="rcList"></div>
+  </div>
+  <div id="rcPad" hidden>
+    <div class="rcgrid" id="rcGrid"></div>
+  </div>
+  <div class="toggle"><div>Schnellwahl bearbeiten<small>Antippen legt Tasten und Signale in die Schnellwahl auf der Startseite (oder nimmt sie wieder heraus) – statt zu senden.</small></div><input type="checkbox" id="rcStar"></div>
+  <p class="note" id="rcNote"></p>
+  <button class="btn ghost" id="rcClose" type="button">Schließen</button>
 </section>
 
 <div class="mview" id="mview" hidden>
@@ -1319,8 +1385,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   const PERMS = [
     [1, "Flipper bedienen", "Steuerkreuz, OK und Zurück"],
     [2, "Apps starten", "Leiste „App starten“"],
-    [4, "Karten emulieren", "NFC, RFID, iButton – und die Schnellwahl ändern"],
-    [8, "Dateien senden", "vom Handy auf die SD-Karte des Flippers"],
+    [4, "Karten emulieren und senden", "NFC, RFID, iButton, Infrarot- und Sub-GHz-Fernbedienungen – und die Schnellwahl ändern"],
+    [8, "Dateien verwalten", "SD-Karte des Flippers: hochladen, aufs Handy laden, umbenennen, löschen"],
     [16, "Modul ausschalten", "„Jetzt ausschalten“ und „Anlassen“ bei schwachem Akku"],
     [32, "Neue Geräte hinzufügen", "den Anmelde-Code für ein neues Gerät zeigen – nur für Rollen mit höchstens den eigenen Rechten"],
     [64, "Fernzugriff übers Internet", "von unterwegs steuern, mit eigenem Kopplungslink (die anderen Rechte gelten auch dort)"],
@@ -1612,6 +1678,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       if (m.t === "s") onStatus(m);
       else if (m.t === "r") onResult(m);
       else if (m.t === "ls") onList(m);
+      else if (m.t === "rd") onRead(m);
+      else if (m.t === "fs") onFsOp(m);
       else if (m.t === "emu") onEmu(m);
       else if (m.t === "up") onUpload(m);
       else if (m.t === "ui") loadLook(); // Admin hat das Aussehen geändert
@@ -2547,6 +2615,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   function onResult(m) {
     if (m.k === "stream" && m.s !== 0) return toast("Der Flipper überträgt kein Bild (Fehler " + m.s + ")", true);
     if (m.k === "find") return onFindResult(m);
+    if (m.k === "btn") return onButtonResult(m);
     if (m.k !== "app") return;
     const name = (APPS.find(a => a[0] === m.a) || [0, m.a])[1];
     if (m.s === 0) toast(name + " gestartet");
@@ -2637,6 +2706,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     n: {dir: "/ext/nfc", ext: ".nfc", label: "NFC", short: "NFC"},
     r: {dir: "/ext/lfrfid", ext: ".rfid", label: "RFID 125 kHz", short: "RFID"},
     i: {dir: "/ext/ibutton", ext: ".ibtn", label: "iButton", short: "iBtn"},
+    f: {dir: "/ext/infrared", ext: ".ir", label: "Infrarot", short: "IR", remote: true},
+    s: {dir: "/ext/subghz", ext: ".sub", label: "Sub-GHz", short: "Sub", remote: true},
   };
   const SKIP_DIRS = ["assets", ".cache", "cache"];
   let emu = {st: "idle", k: "", p: ""};
@@ -2734,13 +2805,15 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   function setEmu(e) {
     emu = e;
     $("lcd").classList.toggle("emupause", e.st !== "idle");
+    $("pauseBadge").textContent = KINDS[e.k] && KINDS[e.k].remote ? "Bild pausiert, solange die Fernbedienung offen ist" : "Bild pausiert, solange die Karte läuft";
     const bar = $("emuBar");
     bar.hidden = e.st === "idle" || !e.p;
     bar.classList.toggle("starting", e.st === "starting");
     if (!bar.hidden) {
       const kind = KINDS[e.k] || KINDS.n;
       $("emuName").textContent = cardName(e.p);
-      $("emuState").textContent = e.st === "starting" ? "Starte " + kind.label + "…" : kind.label + " wird emuliert";
+      $("emuState").textContent = kind.remote ? (e.st === "starting" ? "Öffne " + kind.label + "-Fernbedienung…" : kind.label + "-Fernbedienung offen")
+        : e.st === "starting" ? "Starte " + kind.label + "…" : kind.label + " wird emuliert";
     }
     renderFavs();
     if (document.getElementById("cardSheet").classList.contains("open")) renderCards();
@@ -2753,7 +2826,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       if (emu.p === m.p) setEmu({st: "idle", k: "", p: ""});
       return;
     }
-    if (m.st === "active" && emu.st !== "active") toast(cardName(m.p) + " wird emuliert");
+    if (m.st === "active" && emu.st !== "active" && !(KINDS[m.k] && KINDS[m.k].remote)) toast(cardName(m.p) + " wird emuliert");
     setEmu({st: m.st, k: m.k, p: m.p});
   }
 
@@ -2792,10 +2865,12 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     const el = $("favs");
     el.innerHTML = "";
     for (const f of favs) {
-      const b = document.createElement("button");
-      b.className = "chip fav" + (emu.p === f.p && emu.st !== "idle" ? " active" : "");
-      b.innerHTML = '<span class="kind">' + KINDS[f.k].short + "</span><span>" + esc(cardName(f.p)) + "</span>";
-      b.addEventListener("click", () => emulate(f.k, f.p));
+      const b = document.createElement("button"), remote = KINDS[f.k].remote;
+      b.className = "chip fav" + (!remote && emu.p === f.p && emu.st !== "idle" ? " active" : "");
+      b.innerHTML = '<span class="kind">' + KINDS[f.k].short + "</span><span>" + esc(cardName(f.p) + (f.b ? " · " + f.b.replace(/_/g, " ") : "")) + "</span>";
+      if (f.k === "f") b.addEventListener("click", () => { haptic(); rcButtonOnce(f.p, f.b || ""); });
+      else if (f.k === "s") b.addEventListener("click", () => { haptic(); rcSendOnce(f.p); });
+      else b.addEventListener("click", () => emulate(f.k, f.p));
       el.appendChild(b);
     }
     const all = document.createElement("button");
@@ -2804,6 +2879,11 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       (favs.length ? "Alle Karten" : "Karten wählen…");
     all.addEventListener("click", openCards);
     el.appendChild(all);
+    const rc = document.createElement("button");
+    rc.className = "chip all";
+    rc.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2" width="10" height="20" rx="3"/><circle cx="12" cy="7" r="1.6"/><path d="M10 12h4M10 15.5h4"/></svg>Fernbedienungen';
+    rc.addEventListener("click", () => openRemotes());
+    el.appendChild(rc);
   }
 
   function renderCards(state) {
@@ -2999,6 +3079,20 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       row.innerHTML = '<svg class="folderico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><div class="netinfo"><b>' +
         esc(disp(name)) + "</b></div>";
       row.addEventListener("click", () => { if (!upBusy) showFolder(path + "/" + name); });
+      if (path !== "/ext" && may(P.files)) { // Unterordner umbenennen/löschen (nicht die Hauptordner)
+        const more = document.createElement("button");
+        more.type = "button"; more.className = "netdel"; more.textContent = "⋯"; more.setAttribute("aria-label", "Ordner bearbeiten");
+        more.addEventListener("click", e => { e.stopPropagation(); if (!upBusy) openFileView(path + "/" + name, 0, true); });
+        row.appendChild(more);
+      }
+      list.appendChild(row);
+    }
+    const fl = r.items.filter(i => !i[2]).sort((a, b) => disp(a[0]).localeCompare(disp(b[0]), "de", {sensitivity: "base"}));
+    for (const [name, size] of fl) {
+      const row = document.createElement("div"), e = extOf(name);
+      row.className = "filerow";
+      row.innerHTML = '<span class="fico">' + esc(FILE_ICO[e] || (e ? e.slice(0, 4).toUpperCase() : "·")) + '</span><div class="netinfo"><b>' + esc(disp(name)) + "</b><small>" + fmtSize(size) + "</small></div>";
+      row.addEventListener("click", () => { if (!upBusy) openFileView(path + "/" + name, size, false); });
       list.appendChild(row);
     }
     const note = document.createElement("div");
@@ -3014,7 +3108,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     if (!upBusy) { fwMode = false; $("fwSteps").hidden = true; }
     openSheetEl("fileSheet");
     renderFiles();
-    if (files.length && !upBusy) showFolder(folder);
+    if (!upBusy) showFolder(folder);
   }
   $("fileBtn").addEventListener("click", openFiles);
   $("fileClose").addEventListener("click", closeSheets);
@@ -3954,6 +4048,354 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
   $("ledTryNight").addEventListener("click", () => { haptic(); ledSend({preview: "night"}); toast("Die LED zeigt 6 Sekunden lang die Nacht"); });
   $("ledReset").addEventListener("click", () => { haptic(); ledSend({reset: true, save: true, preview: "conn"}); });
 
+  /* ---------- Dateien lesen, löschen, Ordner, umbenennen ----------
+     Das Modul bearbeitet immer nur einen Storage-Befehl (Liste, Lesen, Löschen …) -> alles über
+     dieselbe Kette wie die Ordnerlisten; „beschäftigt“ (4) wird ein paar Mal wiederholt. */
+  let rdCur = null, fsCur = null, readMax = 65536;
+  function storageQueue(run) {
+    const attempt = async () => {
+      for (let i = 0; i < 6; i++) {
+        const r = await run();
+        if (r.status !== 4) return r;
+        await new Promise(res => setTimeout(res, 300));
+      }
+      return {status: 4};
+    };
+    const p = lsChain.then(attempt);
+    lsChain = p.catch(() => {});
+    return p;
+  }
+  function b64bytes(t) { const s = atob(t || ""), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); return b; }
+  function readFile(path) {
+    return storageQueue(() => new Promise(resolve => {
+      const w = {chunks: [], resolve, arm() { clearTimeout(this.timer); this.timer = setTimeout(() => { rdCur = null; resolve({status: 65534}); }, 15000); }};
+      w.arm();
+      rdCur = w;
+      if (!send("R" + path)) { clearTimeout(w.timer); rdCur = null; resolve({status: 65535}); }
+    }));
+  }
+  function onRead(m) {
+    const w = rdCur;
+    if (!w) return;
+    if (m.max) readMax = m.max;
+    if (m.s) { clearTimeout(w.timer); rdCur = null; return w.resolve({status: m.s, max: m.max}); }
+    w.chunks.push(b64bytes(m.d));
+    w.arm();
+    if (!m.e) return;
+    clearTimeout(w.timer); rdCur = null;
+    const n = w.chunks.reduce((a, c) => a + c.length, 0), data = new Uint8Array(n);
+    let o = 0;
+    for (const c of w.chunks) { data.set(c, o); o += c.length; }
+    w.resolve({status: 0, data});
+  }
+  function fsOp(cmd) {
+    return storageQueue(() => new Promise(resolve => {
+      const w = {resolve};
+      w.timer = setTimeout(() => { fsCur = null; resolve({status: 65534}); }, 15000);
+      fsCur = w;
+      if (!send(cmd)) { clearTimeout(w.timer); fsCur = null; resolve({status: 65535}); }
+    }));
+  }
+  function onFsOp(m) { const w = fsCur; if (!w) return; clearTimeout(w.timer); fsCur = null; w.resolve({status: m.s}); }
+  const FS_ERR = {4: "Der Flipper ist gerade beschäftigt.", 6: "Diesen Namen gibt es dort schon.", 7: "Gibt es nicht (mehr).",
+    9: "Das lässt der Flipper nicht zu.", 10: "Ungültiger Name.", 18: "Der Ordner ist nicht leer.", 65530: "Zu groß für die App.",
+    65531: "Dafür fehlt dir das Recht „Dateien senden“.", 65533: "Das geht hier nicht.", 65534: "Der Flipper hat nicht geantwortet.", 65535: "Flipper ist nicht verbunden."};
+  const fsErr = (s) => FS_ERR[s] || "Fehler " + s;
+
+  /* ---------- Datei-Ansicht: anzeigen, laden, umbenennen, löschen, öffnen ---------- */
+  const TEXT_EXT = ["ir", "sub", "nfc", "rfid", "ibtn", "txt", "js", "json", "conf", "cfg", "log", "csv", "md", "fmf", "u2f", "dict", "keys"];
+  const FILE_ICO = {ir: "IR", sub: "SUB", nfc: "NFC", rfid: "RFID", ibtn: "iBtn", txt: "TXT", fap: "FAP", bin: "BIN", js: "JS"};
+  let fvCur = null;
+  function fileKind(path) {
+    const e = extOf(path);
+    if (e === "ir" && path.startsWith("/ext/infrared/")) return "f";
+    if (e === "sub" && path.startsWith("/ext/subghz/")) return "s";
+    for (const k of ["n", "r", "i"]) if (path.startsWith(KINDS[k].dir + "/") && e === KINDS[k].ext.slice(1)) return k;
+    return "";
+  }
+  function openFileView(path, size, dir) {
+    haptic();
+    fvCur = {path, size, dir};
+    const name = disp(path.split("/").pop()), e = extOf(name);
+    $("fvIco").textContent = dir ? "📁" : FILE_ICO[e] || (e ? e.slice(0, 4).toUpperCase() : "?");
+    $("fvName").textContent = name;
+    $("fvInfo").textContent = disp(path) + (dir ? "" : " · " + fmtSize(size));
+    $("fvText").hidden = true; $("fvText").textContent = "";
+    $("fvMsg").textContent = ""; $("fvMsg").className = "formmsg";
+    const k = dir ? "" : fileKind(path);
+    $("fvOpen").hidden = !k || !may(P.cards);
+    $("fvOpen").textContent = k === "f" ? "Als Fernbedienung öffnen" : k === "s" ? "Signal senden" : k ? "Emulieren" : "";
+    $("fvShow").hidden = dir || !TEXT_EXT.includes(e);
+    $("fvDown").hidden = dir;
+    $("fvDown").disabled = size > readMax;
+    $("fvDown").textContent = size > readMax ? "Zu groß zum Laden" : "Aufs Handy laden";
+    $("fvDel").textContent = dir ? "Ordner löschen" : "Löschen";
+    $("fview").hidden = false;
+  }
+  function fvMsg(t, cls) { $("fvMsg").textContent = t; $("fvMsg").className = "formmsg " + (cls || ""); }
+  $("fvClose").addEventListener("click", () => { $("fview").hidden = true; });
+  $("fview").addEventListener("click", e => { if (e.target === $("fview")) $("fview").hidden = true; });
+  $("fvShow").addEventListener("click", async () => {
+    haptic();
+    fvMsg("Lese …");
+    const r = await readFile(fvCur.path);
+    if (r.status) return fvMsg(r.status === 65530 ? "Zu groß zum Anzeigen (höchstens " + fmtSize(r.max || readMax) + ")." : fsErr(r.status), "err");
+    fvMsg("");
+    const t = $("fvText");
+    t.textContent = new TextDecoder("utf-8", {fatal: false}).decode(r.data).slice(0, 20000);
+    t.hidden = false;
+  });
+  $("fvDown").addEventListener("click", async () => {
+    haptic();
+    fvMsg("Lade vom Flipper …");
+    const r = await readFile(fvCur.path);
+    if (r.status) return fvMsg(r.status === 65530 ? "Zu groß zum Laden (höchstens " + fmtSize(r.max || readMax) + ")." : fsErr(r.status), "err");
+    const name = disp(fvCur.path.split("/").pop());
+    const blob = new Blob([r.data], {type: "application/octet-stream"});
+    let shared = false;
+    try {
+      const f = new File([blob], name, {type: blob.type});
+      if (navigator.canShare && navigator.canShare({files: [f]})) { await navigator.share({files: [f]}); shared = true; }
+    } catch (e) { if (e && e.name === "AbortError") return fvMsg(""); }
+    if (!shared) {
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob); a.download = name;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+    }
+    fvMsg("„" + name + "“ geladen (" + fmtSize(r.data.length) + ").", "ok");
+  });
+  $("fvRen").addEventListener("click", async () => {
+    haptic();
+    const old = fvCur.path, dirp = old.slice(0, old.lastIndexOf("/")), oldName = disp(old.split("/").pop());
+    const inp = prompt("Neuer Name:", oldName);
+    if (inp === null) return;
+    let nn = flipperName(inp);
+    if (!fvCur.dir && extOf(oldName) && !extOf(nn)) nn += "." + extOf(oldName); // Endung nicht verlieren
+    if (nn === oldName) return;
+    fvMsg("Benenne um …");
+    const r = await fsOp("N" + old + "\n" + dirp + "/" + nn);
+    if (r.status) return fvMsg(fsErr(r.status), "err");
+    const np = dirp + "/" + nn;
+    if (favs.some(f => f.p === old || f.p.startsWith(old + "/"))) { // Schnellwahl folgt der Datei
+      favs = favs.map(f => f.p === old ? Object.assign({}, f, {p: np}) : f.p.startsWith(old + "/") ? Object.assign({}, f, {p: np + f.p.slice(old.length)}) : f);
+      renderFavs(); saveFavs();
+    }
+    fvCur.path = np;
+    $("fvName").textContent = nn; $("fvInfo").textContent = disp(fvCur.path) + (fvCur.dir ? "" : " · " + fmtSize(fvCur.size));
+    fvMsg("Umbenannt.", "ok");
+    afterFsChange(dirp);
+  });
+  $("fvDel").addEventListener("click", async () => {
+    haptic();
+    const name = disp(fvCur.path.split("/").pop());
+    if (!confirm(fvCur.dir ? "Ordner „" + name + "“ mit allem Inhalt löschen?" : "„" + name + "“ löschen?")) return;
+    fvMsg("Lösche …");
+    const r = await fsOp("X" + (fvCur.dir ? "1" : "0") + fvCur.path);
+    if (r.status) return fvMsg(fsErr(r.status), "err");
+    $("fview").hidden = true;
+    toast("„" + name + "“ gelöscht");
+    favs = favs.filter(f => f.p !== fvCur.path && !f.p.startsWith(fvCur.path + "/"));
+    renderFavs(); saveFavs();
+    afterFsChange(fvCur.path.slice(0, fvCur.path.lastIndexOf("/")));
+  });
+  $("fvOpen").addEventListener("click", () => {
+    const k = fileKind(fvCur.path);
+    $("fview").hidden = true;
+    if (k === "f") { openRemotes("f"); rcOpenPad(fvCur.path); }
+    else if (k === "s") rcSendOnce(fvCur.path);
+    else if (k) emulate(k, fvCur.path);
+  });
+  function afterFsChange(dirp) {
+    for (const k in cardCache) delete cardCache[k];
+    if ($("fileSheet").classList.contains("open") && folder === dirp) showFolder(folder);
+  }
+  $("folderNew").addEventListener("click", async () => {
+    haptic();
+    if (!wsOpen || link !== 2) return toast("Flipper ist nicht verbunden", true);
+    const inp = prompt("Name des neuen Ordners in " + disp(folder) + ":", "");
+    if (!inp) return;
+    const nn = flipperName(inp);
+    const r = await fsOp("M" + folder + "/" + nn);
+    if (r.status) return toast("Ordner ging nicht: " + fsErr(r.status), true);
+    toast("Ordner „" + nn + "“ angelegt");
+    showFolder(folder + "/" + nn);
+  });
+
+  /* ---------- Fernbedienungen: Infrarot (.ir) und Sub-GHz (.sub) ----------
+     Die App öffnet die Datei auf dem Flipper (E f|s <pfad>, wie eine Karte) und drückt dann Tasten:
+     „B<name>“ beim Berühren, „b“ beim Loslassen. Das Modul wartet mit dem Drücken, bis die App
+     bereit ist, hält Mindestzeiten ein und lässt nach 15 s sicherheitshalber los. */
+  let rcKind = "f", rcDir = {f: "/ext/infrared", s: "/ext/subghz"}, rcPadPath = "", rcIdle = 0;
+  const RC_ICONS = {
+    power: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 3v8"/><path d="M6.3 6.8a8 8 0 1 0 11.4 0"/></svg>',
+    up: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
+    down: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14"/></svg>',
+    mute: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H3v6h3l5 4z"/><path d="M22 9l-6 6M16 9l6 6"/></svg>',
+  };
+  function rcIcon(name) {
+    const n = name.toLowerCase().replace(/[\s_-]/g, "");
+    if (/^(power|pwr|onoff|on|off)$/.test(n)) return "power";
+    if (/(vol|ch|channel|prog)(up|\+|next)|^(vol|ch)\+$/.test(n)) return "up";
+    if (/(vol|ch|channel|prog)(dn|down|-|prev)|^(vol|ch)-$/.test(n)) return "down";
+    if (n === "mute") return "mute";
+    return "";
+  }
+  function irNames(bytes) {
+    const t = new TextDecoder("utf-8", {fatal: false}).decode(bytes), seen = new Set(), out = [];
+    for (const line of t.split(/\r?\n/)) {
+      const m = /^name:\s*(.+?)\s*$/.exec(line);
+      if (m && !seen.has(m[1])) { seen.add(m[1]); out.push(m[1]); }
+    }
+    return out;
+  }
+  function favKey(f) { return f.k + "|" + f.p + "|" + (f.b || ""); }
+  function isFavB(k, p, b) { return favs.some(f => favKey(f) === favKey({k, p, b})); }
+  function toggleFavB(k, p, b) {
+    haptic();
+    const key = favKey({k, p, b});
+    if (favs.some(f => favKey(f) === key)) favs = favs.filter(f => favKey(f) !== key);
+    else if (favs.length >= 24) return toast("Höchstens 24 Einträge in der Schnellwahl", true);
+    else favs.push(b ? {k, p, b} : {k, p});
+    renderFavs(); saveFavs();
+    if ($("rcSheet").classList.contains("open")) { if (rcPadPath) rcRenderPad(); else rcList(); }
+  }
+  function rcTouch() {
+    clearTimeout(rcIdle);
+    rcIdle = setTimeout(() => { // 60 s nichts gedrückt: Fernbedienung auf dem Flipper schließen
+      if (KINDS[emu.k] && KINDS[emu.k].remote && emu.st !== "idle") send("S");
+    }, 60000);
+  }
+  function rcPress(k, p, name) {
+    if (!may(P.cards)) { toast("Dafür fehlt dir das Recht „Karten emulieren“.", true); return false; }
+    if (!wsOpen || link !== 2) { toast("Flipper ist nicht verbunden", true); return false; }
+    if (!(emu.k === k && emu.p === p && emu.st !== "idle")) {
+      send("E" + k + p);
+      emuLocalUntil = Date.now() + 2500;
+      setEmu({st: "starting", k, p});
+    }
+    send("B" + (name || ""));
+    rcTouch();
+    return true;
+  }
+  function rcRelease() { send("b"); rcTouch(); }
+  /* gedrückt halten = senden, solange der Finger drauf ist */
+  function bindHold(el, k, p, name, onFav) {
+    let down = false;
+    el.addEventListener("pointerdown", e => {
+      if ($("rcStar").checked && onFav) return;
+      e.preventDefault();
+      haptic();
+      try { el.setPointerCapture(e.pointerId); } catch (x) {}
+      if (rcPress(k, p, name)) { down = true; el.classList.add(k === "s" ? "sending" : "pressed"); }
+    });
+    const up = () => { if (!down) return; down = false; el.classList.remove("pressed", "sending"); rcRelease(); };
+    ["pointerup", "pointercancel", "lostpointercapture"].forEach(ev => el.addEventListener(ev, up));
+    el.addEventListener("click", () => { if ($("rcStar").checked && onFav) onFav(); });
+  }
+  async function rcList() {
+    const k = rcKind, dir = rcDir[k], list = $("rcList");
+    $("rcPath").innerHTML = "<bdi>" + esc(disp(dir)) + "</bdi>";
+    $("rcUp").disabled = dir === KINDS[k].dir;
+    list.innerHTML = '<div class="cardmsg"><span class="spin"></span>Lese Ordner…</div>';
+    if (!wsOpen || link !== 2) { list.innerHTML = '<div class="cardmsg">Flipper ist nicht verbunden.</div>'; return; }
+    const r = await listDir(dir);
+    if (rcKind !== k || rcDir[k] !== dir) return;
+    if (r.status) { list.innerHTML = '<div class="cardmsg">' + esc(r.status === 7 ? "Diesen Ordner gibt es auf dem Flipper nicht." : fsErr(r.status)) + "</div>"; return; }
+    const ext = KINDS[k].ext, by = (a, b) => disp(a[0]).localeCompare(disp(b[0]), "de", {sensitivity: "base"});
+    const dirs = r.items.filter(i => i[2] && !i[0].startsWith(".")).sort(by);
+    const fl = r.items.filter(i => !i[2] && i[0].toLowerCase().endsWith(ext)).sort(by);
+    list.innerHTML = "";
+    for (const [name] of dirs) {
+      const row = document.createElement("div");
+      row.className = "rcrow";
+      row.innerHTML = '<svg class="folderico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><div class="netinfo"><b>' + esc(disp(name)) + "</b></div>";
+      row.addEventListener("click", () => { haptic(); rcDir[k] = dir + "/" + name; rcList(); });
+      list.appendChild(row);
+    }
+    for (const [name, size] of fl) {
+      const p = dir + "/" + name, row = document.createElement("div");
+      row.className = "rcrow";
+      if (k === "f") {
+        row.innerHTML = '<span class="card-ico">IR</span><div class="netinfo"><b>' + esc(cardName(p)) + "</b><small>" + fmtSize(size) + '</small></div><span class="chev">›</span>';
+        row.addEventListener("click", () => rcOpenPad(p));
+      } else {
+        const fav = isFavB("s", p, "");
+        row.innerHTML = '<span class="card-ico">SUB</span><div class="netinfo"><b>' + esc(cardName(p)) + "</b><small>" + fmtSize(size) + ' · halten = länger senden</small></div><button class="star' + (fav ? " on" : "") + '" type="button" aria-label="Schnellwahl">' + (fav ? "★" : "☆") + '</button><button class="send" type="button">Senden</button>';
+        row.querySelector(".star").addEventListener("click", e => { e.stopPropagation(); toggleFavB("s", p, ""); });
+        bindHold(row.querySelector(".send"), "s", p, "", () => toggleFavB("s", p, ""));
+      }
+      list.appendChild(row);
+    }
+    if (!dirs.length && !fl.length) list.innerHTML = '<div class="cardmsg">Keine ' + (k === "f" ? "Infrarot-Fernbedienungen (.ir)" : "Sub-GHz-Signale (.sub)") + " in diesem Ordner. Am Flipper aufnehmen oder unter „Dateien“ hochladen.</div>";
+  }
+  let rcNames = [];
+  async function rcOpenPad(p) {
+    haptic();
+    rcPadPath = p;
+    $("rcBrowse").hidden = true; $("rcPad").hidden = false; $("rcBack").hidden = false; $("rcSeg").hidden = true;
+    $("rcTitle").textContent = cardName(p);
+    $("rcGrid").innerHTML = '<div class="cardmsg" style="grid-column:1/-1"><span class="spin"></span>Lese Fernbedienung…</div>';
+    if (may(P.cards) && wsOpen && link === 2 && !(emu.k === "f" && emu.p === p && emu.st !== "idle")) { // schon mal öffnen: erste Taste geht dann sofort
+      send("Ef" + p); emuLocalUntil = Date.now() + 2500; setEmu({st: "starting", k: "f", p});
+    }
+    rcTouch();
+    const r = await readFile(p);
+    if (rcPadPath !== p) return;
+    if (r.status) { $("rcGrid").innerHTML = '<div class="cardmsg" style="grid-column:1/-1">' + esc(fsErr(r.status)) + "</div>"; return; }
+    rcNames = irNames(r.data);
+    rcRenderPad();
+  }
+  function rcRenderPad() {
+    const p = rcPadPath, g = $("rcGrid");
+    g.innerHTML = "";
+    if (!rcNames.length) { g.innerHTML = '<div class="cardmsg" style="grid-column:1/-1">Keine Tasten in dieser Datei.</div>'; return; }
+    for (const name of rcNames) {
+      const b = document.createElement("button"), ic = rcIcon(name);
+      b.type = "button";
+      b.className = "rckey" + (ic === "power" ? " power" : "") + (isFavB("f", p, name) ? " fav" : "");
+      b.innerHTML = (ic ? RC_ICONS[ic] : "") + "<span>" + esc(name.replace(/_/g, " ")) + "</span>";
+      bindHold(b, "f", p, name, () => toggleFavB("f", p, name));
+      g.appendChild(b);
+    }
+    $("rcNote").textContent = rcNames.length + (rcNames.length === 1 ? " Taste" : " Tasten") + " · gedrückt halten wiederholt das Signal.";
+  }
+  function rcBackToList() {
+    haptic();
+    rcPadPath = "";
+    $("rcBrowse").hidden = false; $("rcPad").hidden = true; $("rcBack").hidden = true; $("rcSeg").hidden = false;
+    $("rcTitle").textContent = "Fernbedienungen";
+    $("rcNote").textContent = "";
+    rcList();
+  }
+  function openRemotes(k) {
+    haptic(); releaseAll();
+    if (k) rcKind = k;
+    document.querySelectorAll("#rcSeg button").forEach(b => b.classList.toggle("on", b.dataset.k === rcKind));
+    openSheetEl("rcSheet");
+    $("rcStar").checked = false; $("rcSheet").classList.remove("rcstar-on");
+    rcPadPath = "";
+    $("rcBrowse").hidden = false; $("rcPad").hidden = true; $("rcBack").hidden = true; $("rcSeg").hidden = false;
+    $("rcTitle").textContent = "Fernbedienungen"; $("rcNote").textContent = "";
+    rcList();
+  }
+  function rcSendOnce(p) { // aus der Schnellwahl / Datei-Ansicht: einmal kurz senden
+    if (rcPress("s", p, "")) { setTimeout(rcRelease, 80); toast("„" + cardName(p) + "“ wird gesendet"); }
+  }
+  function rcButtonOnce(p, name) {
+    if (rcPress("f", p, name)) { setTimeout(rcRelease, 120); toast(cardName(p) + " · " + name.replace(/_/g, " ")); }
+  }
+  document.querySelectorAll("#rcSeg button").forEach(b => b.addEventListener("click", () => { haptic(); rcKind = b.dataset.k; document.querySelectorAll("#rcSeg button").forEach(x => x.classList.toggle("on", x === b)); rcList(); }));
+  $("rcUp").addEventListener("click", () => { haptic(); const d = rcDir[rcKind]; rcDir[rcKind] = d.slice(0, d.lastIndexOf("/")); rcList(); });
+  $("rcBack").addEventListener("click", rcBackToList);
+  $("rcStar").addEventListener("change", e => { $("rcSheet").classList.toggle("rcstar-on", e.target.checked); });
+  $("rcClose").addEventListener("click", () => { if (KINDS[emu.k] && KINDS[emu.k].remote && emu.st !== "idle") send("S"); closeSheets(); });
+  function onButtonResult(m) {
+    if (m.s === 0) return;
+    toast(m.s === 22 ? "„" + (m.a || "Signal") + "“ ging nicht – " + (emu.k === "s" ? "Frequenz in deiner Region gesperrt oder Datei kaputt?" : "Taste nicht in der Datei?")
+      : m.s === 21 ? "Die Fernbedienung auf dem Flipper ist zu. Nochmal tippen." : EMU_ERR[m.s] || "Senden ging nicht (Fehler " + m.s + ")", true);
+  }
+
   /* ---------- Flipper finden ----------
      „F5“: Der Flipper piept, vibriert und blinkt fünfmal (alle 2,5 s). Nochmal tippen = aufhören. */
   let findUntil = 0, findTimer = 0;
@@ -4247,10 +4689,17 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     $("bhEst").textContent = "";
     $("bhNote").textContent = "Lade den Verlauf …";
     try {
-      const r = await fetch("/api/battery", {cache: "no-store"});
-      const j = await r.json();
-      if (!j.ok) throw new Error(j.error || "Fehler " + r.status);
-      bhData = j;
+      // in Seiten (passt so auch durch den Fernzugriff): "next" = ab hier weiter
+      let since = 0, all = null;
+      for (let page = 0; page < 30; page++) {
+        const r = await fetch("/api/battery?since=" + since, {cache: "no-store"});
+        const j = await r.json();
+        if (!j.ok) throw new Error(j.error || "Fehler " + r.status);
+        if (all) all.r = all.r.concat(j.r || []); else all = j;
+        if (!j.next || j.next <= since) break;
+        since = j.next;
+      }
+      bhData = all;
       bhRender();
     } catch (e) { $("bhNote").textContent = "Verlauf nicht verfügbar: " + (e.message || e); }
   }

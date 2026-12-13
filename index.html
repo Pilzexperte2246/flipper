@@ -480,6 +480,57 @@ button.bat:active{background:var(--surface)}
 [data-look=line] .rckey{background:transparent;box-shadow:inset 0 0 0 1.5px var(--faint)}
 [data-look=flat] .rckey.pressed,[data-look=line] .rckey.pressed{background:var(--accent)}
 .rcstar-on .rckey,.rcstar-on .rcrow .send{outline:1.5px dashed var(--accent-35);outline-offset:-3px}
+/* Orte (Benachrichtigungen) */
+.fencebox{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}
+.fencerow{display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line);padding:8px 2px}
+.fencerow .card-ico svg{width:16px;height:16px}
+.fencerow.in .card-ico{background:var(--accent);color:var(--on-accent)}
+.fencerow .netinfo{cursor:pointer}
+.fencerow .rm{flex:none;width:32px;height:32px;border-radius:8px;color:var(--bad);font-size:16px}
+#fenceAdd{margin-top:8px}
+/* Makros */
+.macrow{display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line);padding:8px 2px}
+.macrow .play{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:var(--on-accent)}
+.macrow .play svg{width:18px;height:18px}
+.macrow.run .play{background:var(--bad);color:#fff}
+.macrow .netinfo{cursor:pointer}
+.macrow .edit{flex:none;height:34px;padding:0 12px;border-radius:calc(10px*var(--rs));background:var(--surface2);font-weight:600;font-size:14px}
+.macrow .star{width:36px;height:36px}
+.maclabel{font-size:13px;color:var(--muted);margin:6px 0 4px}
+.macsteps{max-height:min(34dvh,300px);overflow-y:auto;border-radius:12px;background:var(--bg);padding:2px 0;margin-bottom:10px;counter-reset:st}
+.macstep{display:flex;align-items:center;gap:8px;padding:7px 6px 7px 10px;border-bottom:1px solid var(--line)}
+.macstep:last-child{border-bottom:0}
+.macstep::before{counter-increment:st;content:counter(st);flex:none;width:18px;color:var(--faint);font:600 11px var(--mono);text-align:right}
+.macstep .card-ico{width:30px;height:30px;font-size:9px}
+.macstep .netinfo{cursor:pointer}
+.macstep .netinfo b{font-size:14px}
+.macstep.cur{background:var(--accent-soft)}
+.macstep button.mv,.macstep button.rm{flex:none;width:30px;height:30px;border-radius:8px;color:var(--muted);font-size:16px}
+.macstep button.rm{color:var(--bad)}
+.macempty{padding:16px 10px;color:var(--muted);font-size:13px;text-align:center;line-height:1.45}
+#macRec{display:flex;align-items:center;justify-content:center;gap:8px}
+.macaddrow{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px}
+.macaddrow .mini{height:32px}
+.macpick{display:flex;flex-wrap:wrap;gap:6px;background:var(--bg);border-radius:12px;padding:10px;margin:6px 0}
+.macpick .chip{margin:0}
+.macpick .hint{font-size:12px;color:var(--muted);width:100%}
+.macbtns{grid-template-columns:1fr 1fr}
+.macbtns #macDel{grid-column:1/-1}
+.macsc{margin-top:12px;border-top:1px solid var(--line);padding-top:8px}
+.macsc summary{cursor:pointer;font-weight:600;padding:6px 0;list-style:none}
+.macsc summary::before{content:"›";display:inline-block;width:16px;transition:transform .2s;color:var(--muted)}
+.macsc[open] summary::before{transform:rotate(90deg)}
+.macsc ol{padding-left:20px;margin:6px 0;font-size:13px;line-height:1.5}
+.macurl{display:block;background:var(--bg);border-radius:10px;padding:10px;font:11px/1.4 var(--mono);word-break:break-all;margin:6px 0;-webkit-user-select:all;user-select:all}
+.recdot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--bad);flex:none}
+.recbar{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 8px);transform:translateX(-50%);z-index:60;display:flex;align-items:center;gap:10px;
+  background:var(--toast-bg);color:var(--toast-fg);border-radius:999px;padding:6px 6px 6px 14px;font:600 14px var(--sans);box-shadow:0 6px 24px var(--sh);max-width:calc(100vw - 20px)}
+.recbar .recdot{animation:recblink 1s steps(2,start) infinite}
+@keyframes recblink{to{visibility:hidden}}
+.recbar #recTxt{white-space:nowrap}
+.recbar button{flex:none;white-space:nowrap;height:30px;padding:0 12px;border-radius:999px;background:rgba(127,127,127,.25);color:inherit;font-weight:650;font-size:13px}
+.recbar button.ok{background:var(--accent);color:var(--on-accent)}
+.chip.fav .kind.mac{font-size:10px}
 /* ---------- Aussehen: Stil-Varianten ---------- */
 [data-grid=off] .lcd .grid{display:none}
 @media (orientation:portrait){:root[data-corners=square]{--pad:min(66vw,300px,37vh)}}
@@ -868,6 +919,25 @@ window.FRTheme = (function () {
     <div class="histlist" id="histList"></div>
     <button class="btn ghost" id="histClear" type="button" hidden>Verlauf löschen</button>
   </div>
+  <div class="fencebox" id="fenceBox" hidden>
+    <div class="hist-head"><b>Benachrichtigen bei Orten</b></div>
+    <div id="fenceList"></div>
+    <p class="note" id="fenceHint" hidden></p>
+    <button class="btn ghost" id="fenceAdd" type="button">+ Ort hinzufügen</button>
+    <div class="loc-form" id="fenceForm" hidden>
+      <div class="field"><label for="fcName">Name</label><input id="fcName" maxlength="24" autocomplete="off" placeholder="z. B. Schule"></div>
+      <div class="row2">
+        <div class="field"><label for="fcLat">Breite</label><input id="fcLat" inputmode="decimal" autocomplete="off"></div>
+        <div class="field"><label for="fcLng">Länge</label><input id="fcLng" inputmode="decimal" autocomplete="off"></div>
+      </div>
+      <div class="loc-actions"><button class="btn ghost" id="fcHere" type="button">Ort des Moduls</button><button class="btn ghost" id="fcGps" type="button">Mein GPS</button></div>
+      <div class="field"><label for="fcR">Umkreis</label><select id="fcR"><option value="100">100 m</option><option value="150">150 m</option><option value="300">300 m</option><option value="500">500 m</option><option value="1000">1 km</option><option value="2000">2 km</option><option value="5000">5 km</option></select></div>
+      <label class="toggle"><span>Beim Ankommen melden</span><input type="checkbox" id="fcArr" checked></label>
+      <label class="toggle"><span>Beim Verlassen melden</span><input type="checkbox" id="fcLeave" checked></label>
+      <p class="formmsg" id="fcMsg"></p>
+      <div class="loc-actions"><button class="btn ghost" id="fcCancel" type="button">Abbrechen</button><button class="btn primary" id="fcSave" type="button">Speichern</button></div>
+    </div>
+  </div>
   <p class="note" id="locNote">Das Modul hat kein GPS: Es fragt einen Ortungsdienst nach den WLANs in seiner Nähe. Dafür sucht es kurz die Umgebung ab – das Bild kann dabei kurz stocken. Den letzten Ort und den Verlauf merkt sich dieses Handy – du siehst sie auch ohne Verbindung zum Modul.</p>
   <button class="btn ghost" id="locClose" type="button">Schließen</button>
 </section>
@@ -944,6 +1014,31 @@ window.FRTheme = (function () {
   <p class="note" id="rcNote"></p>
   <button class="btn ghost" id="rcClose" type="button">Schließen</button>
 </section>
+
+<section class="sheet" id="macSheet" aria-label="Makros">
+  <div class="grabber"></div>
+  <div class="sheet-head"><h2 id="macTitle">Makros</h2><button class="mini" id="macBack" type="button" hidden>‹ Liste</button></div>
+  <div id="macListBox">
+    <div class="cardlist rclist" id="macList"></div>
+    <button class="btn ghost" id="macNew" type="button">+ Neues Makro</button>
+    <details class="macsc" id="macSc"><summary>Siri &amp; Kurzbefehle</summary><div id="macScBody"></div></details>
+  </div>
+  <div id="macEdit" hidden>
+    <div class="field"><label for="macName">Name</label><input id="macName" maxlength="31" autocomplete="off" placeholder="z. B. Garage auf"></div>
+    <div class="maclabel">Schritte <small id="macCount"></small></div>
+    <div class="macsteps" id="macSteps"></div>
+    <button class="btn primary" id="macRec" type="button"><span class="recdot"></span>Aufnehmen</button>
+    <div class="macaddrow" id="macAddRow">
+      <button class="mini" data-add="key" type="button">+ Taste</button><button class="mini" data-add="wait" type="button">+ Warten</button><button class="mini" data-add="app" type="button">+ App</button><button class="mini" data-add="fav" type="button">+ Karte/Signal</button><button class="mini" data-add="find" type="button">+ Piepen</button><button class="mini" data-add="stop" type="button">+ Beenden</button>
+    </div>
+    <div class="macpick" id="macPick" hidden></div>
+    <p class="formmsg" id="macMsg"></p>
+    <div class="fvbtns macbtns"><button class="btn primary" id="macSave" type="button">Speichern</button><button class="btn ghost" id="macTry" type="button">Ausprobieren</button><button class="btn danger" id="macDel" type="button">Löschen</button></div>
+  </div>
+  <p class="note" id="macNote">Ein Makro ist eine Folge von Schritten: Tasten, Pausen, Apps, Karten und Signale. Das Modul arbeitet es selbst ab – auch wenn diese Seite zu ist, etwa wenn ein iOS-Kurzbefehl es startet.</p>
+  <button class="btn ghost" id="macClose" type="button">Schließen</button>
+</section>
+<div class="recbar" id="recBar" hidden><span class="recdot"></span><span id="recTxt">Aufnahme</span><button id="recCancel" type="button">Verwerfen</button><button id="recDone" class="ok" type="button">Fertig</button></div>
 
 <div class="mview" id="mview" hidden>
   <div class="mv-card">
@@ -1662,7 +1757,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       if (ws !== sock) return;
       wsOpen = true; everConnected = true; moduleOff = false; offWhy = null; lastRx = Date.now();
       $("saveBtn").disabled = false;
-      ping(); updateUi(); loadFavs(); loadLook();
+      ping(); updateUi(); loadFavs(); loadLook(); loadMacros(); runPending();
     };
     sock.onclose = () => {
       if (ws !== sock) return; // gehört zu einer alten, schon ersetzten Verbindung
@@ -1681,6 +1776,8 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       else if (m.t === "rd") onRead(m);
       else if (m.t === "fs") onFsOp(m);
       else if (m.t === "emu") onEmu(m);
+      else if (m.t === "mac") onMacro(m);
+      else if (m.t === "macros") loadMacros();
       else if (m.t === "up") onUpload(m);
       else if (m.t === "ui") loadLook(); // Admin hat das Aussehen geändert
       else if (m.t === "newdev") onNewDev(m);
@@ -1690,6 +1787,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       else if (m.t === "loc") {
         if (may(P.loc)) loadLocation(false);
         if (may(P.loc) && $("locSheet").classList.contains("open") && Date.now() - histFetched > 20000) loadHist();
+        if (may(P.loc) && $("locSheet").classList.contains("open")) loadFences();
       }
       else if (m.t === "devs") { if ($("sheet").classList.contains("open") && !$("devBox").hidden) loadDevices(); }
       else if (m.t === "deny") toast(DENY[m.w] || "Dafür fehlt diesem Gerät die Berechtigung.", true);
@@ -2025,6 +2123,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     locTicker();
     await loadLocation(false);
     renderHist();
+    loadFences();
     if (locData && !locFromStore && locData.hist) loadHist();
     const j = locData || {};
     if (j.on && !hasFix(j) && j.connected && j.manual !== false && !j.why) loadLocation(true);
@@ -2666,6 +2765,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     clearInterval(h.alive); clearTimeout(h.long);
     h.el.classList.remove("pressed", "long");
     if (sendUp) send("u" + h.k);
+    if (mrec && sendUp) recAdd("k" + h.k + (Date.now() - h.t >= 300 ? "l" : "s"), h.t);
   }
   function releaseAll(sendUp = true) { for (const id of [...holds.keys()]) release(id, sendUp); }
 
@@ -2797,13 +2897,15 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     if (link !== 2) return toast("Flipper ist nicht verbunden", true);
     if (emu.st !== "idle" && emu.p === p) return stopEmu(); // nochmal tippen = stoppen
     if (!send("E" + k + p)) return toast("Keine Verbindung zum Modul", true);
+    if (mrec) { recEmuEnd(); mrec.emu = {k, p, t: Date.now(), i: recAdd("e" + k + p + "|10", Date.now())}; }
     emuLocalUntil = Date.now() + 2500;
     setEmu({st: "starting", k, p});
   }
-  function stopEmu() { haptic(); send("S"); }
+  function stopEmu() { haptic(); send("S"); if (mrec) recEmuEnd(); }
 
   function setEmu(e) {
     emu = e;
+    if (mrec && mrec.emu && e.st === "idle" && Date.now() - mrec.emu.t > 1500) recEmuEnd(); // Karte von außen beendet
     $("lcd").classList.toggle("emupause", e.st !== "idle");
     $("pauseBadge").textContent = KINDS[e.k] && KINDS[e.k].remote ? "Bild pausiert, solange die Fernbedienung offen ist" : "Bild pausiert, solange die Karte läuft";
     const bar = $("emuBar");
@@ -2841,7 +2943,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     try {
       const r = await fetch("/api/favorites", {cache: "no-store"});
       const j = await r.json();
-      if (Array.isArray(j)) favs = j.filter(f => f && KINDS[f.k] && typeof f.p === "string");
+      if (Array.isArray(j)) favs = j.filter(f => f && (KINDS[f.k] || f.k === "m") && typeof f.p === "string");
     } catch (e) {}
     renderFavs();
   }
@@ -2865,6 +2967,14 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     const el = $("favs");
     el.innerHTML = "";
     for (const f of favs) {
+      if (f.k === "m") { // Makro
+        const b = document.createElement("button"), run = macRun && macRun.n === f.p;
+        b.className = "chip fav" + (run ? " active" : "");
+        b.innerHTML = '<span class="kind mac">' + (run ? "■" : "▶") + "</span><span>" + esc(f.p) + "</span>";
+        b.addEventListener("click", () => runMacro(f.p, run));
+        el.appendChild(b);
+        continue;
+      }
       const b = document.createElement("button"), remote = KINDS[f.k].remote;
       b.className = "chip fav" + (!remote && emu.p === f.p && emu.st !== "idle" ? " active" : "");
       b.innerHTML = '<span class="kind">' + KINDS[f.k].short + "</span><span>" + esc(cardName(f.p) + (f.b ? " · " + f.b.replace(/_/g, " ") : "")) + "</span>";
@@ -2884,6 +2994,11 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     rc.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2" width="10" height="20" rx="3"/><circle cx="12" cy="7" r="1.6"/><path d="M10 12h4M10 15.5h4"/></svg>Fernbedienungen';
     rc.addEventListener("click", () => openRemotes());
     el.appendChild(rc);
+    const mc = document.createElement("button");
+    mc.className = "chip all";
+    mc.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h10M4 12h7M4 18h7"/><path d="M15 11.5v8l6-4z"/></svg>Makros';
+    mc.addEventListener("click", openMacros);
+    el.appendChild(mc);
   }
 
   function renderCards(state) {
@@ -2953,6 +3068,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       if (!wsOpen) return toast("Keine Verbindung zum Modul", true);
       if (link !== 2) return toast("Flipper ist nicht verbunden", true);
       send("A" + name);
+      if (mrec) recAdd("a" + name, Date.now());
       toast("Starte " + label + "…");
     });
     appsEl.appendChild(b);
@@ -4275,10 +4391,18 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       setEmu({st: "starting", k, p});
     }
     send("B" + (name || ""));
+    if (mrec) mrec.btn = {k, p, name: name || "", t: Date.now()};
     rcTouch();
     return true;
   }
-  function rcRelease() { send("b"); rcTouch(); }
+  function rcRelease() {
+    send("b"); rcTouch();
+    if (mrec && mrec.btn) {
+      const b = mrec.btn, dur = Date.now() - b.t;
+      mrec.btn = null;
+      recAdd(b.k === "f" ? "i" + b.p + "|" + b.name : "s" + b.p + "|" + Math.max(500, Math.min(10000, Math.round(dur / 100) * 100)), b.t);
+    }
+  }
   /* gedrückt halten = senden, solange der Finger drauf ist */
   function bindHold(el, k, p, name, onFav) {
     let down = false;
@@ -4396,6 +4520,445 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
       : m.s === 21 ? "Die Fernbedienung auf dem Flipper ist zu. Nochmal tippen." : EMU_ERR[m.s] || "Senden ging nicht (Fehler " + m.s + ")", true);
   }
 
+  /* ---------- Orts-Benachrichtigungen (/api/fence) ---------- */
+  let fences = [], fenceNtf = true, fenceEdit = -1;
+  const PIN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>';
+  async function loadFences() {
+    if (!may(P.loc)) { $("fenceBox").hidden = true; return; }
+    try {
+      const r = await fetch("/api/fence", {cache: "no-store"});
+      const j = await r.json();
+      if (!j.ok) return;
+      fences = j.list || []; fenceNtf = !!j.ntf;
+      renderFences();
+    } catch (e) {}
+  }
+  function fmtR(r) { return r >= 1000 ? (r / 1000).toLocaleString("de-DE") + " km" : r + " m"; }
+  function renderFences() {
+    const admin = may(P.admin), box = $("fenceList");
+    $("fenceBox").hidden = !may(P.loc) || (!fences.length && !admin);
+    box.innerHTML = "";
+    fences.forEach((f, i) => {
+      const row = document.createElement("div");
+      const st = f.in === 1 ? "drin" + (f.t ? " seit " + fmtWhen(f.t) : "") : f.in === 0 ? "nicht dort" + (f.t ? " seit " + fmtWhen(f.t) : "") : "noch unbekannt";
+      const what = [f.f & 1 ? "ankommen" : "", f.f & 2 ? "verlassen" : ""].filter(Boolean).join(" + ") || "keine Meldung";
+      row.className = "fencerow" + (f.in === 1 ? " in" : "");
+      row.innerHTML = '<span class="card-ico">' + PIN + '</span><div class="netinfo"><b>' + esc(f.n) + "</b><small>" + fmtR(f.r) + " · " + st + " · meldet: " + what + "</small></div>" +
+        (admin ? '<button class="rm" type="button" aria-label="Ort löschen">✕</button>' : "");
+      if (admin) {
+        row.querySelector(".netinfo").addEventListener("click", () => fenceOpen(i));
+        row.querySelector(".rm").addEventListener("click", () => fenceDel(i));
+      }
+      box.appendChild(row);
+    });
+    $("fenceAdd").hidden = !admin || fences.length >= 6 || !$("fenceForm").hidden;
+    const hints = [];
+    if (!fences.length) hints.push("Das Modul meldet sich, wenn es an einem Ort ankommt oder ihn verlässt – z. B. „Flipper ist bei „Schule“ angekommen“.");
+    else {
+      if (!fenceNtf) hints.push("Benachrichtigungen sind aus – richte sie unter ⚙️ → Benachrichtigungen ein, sonst siehst du den Stand nur hier.");
+      const j = locData || {};
+      if (j.on === false || (locData && !j.auto && !j.hist)) hints.push("Das Modul ortet sich gerade nicht von selbst – schalte unter ⚙️ → „Standort des Moduls“ automatisches Orten oder den Verlauf ein.");
+      hints.push("Erkannt wird über die WLANs in der Nähe – das kann ein paar Minuten dauern. „Verlassen“ meldet es erst beim zweiten Standort draußen, damit Ausreißer nicht stören.");
+    }
+    $("fenceHint").hidden = !hints.length;
+    $("fenceHint").textContent = hints.join(" ");
+  }
+  function fmtWhen(t) {
+    const d = new Date(t * 1000), now = new Date();
+    const hm = d.toLocaleTimeString("de-DE", {hour: "2-digit", minute: "2-digit"});
+    return d.toDateString() === now.toDateString() ? hm : d.toLocaleDateString("de-DE", {day: "numeric", month: "numeric"}) + " " + hm;
+  }
+  function fenceOpen(i) {
+    haptic();
+    fenceEdit = i;
+    const f = i >= 0 ? fences[i] : null, j = locData || {};
+    $("fcName").value = f ? f.n : "";
+    $("fcLat").value = f ? f.la.toFixed(6) : hasFix(j) ? Number(j.lat).toFixed(6) : "";
+    $("fcLng").value = f ? f.lo.toFixed(6) : hasFix(j) ? Number(j.lng).toFixed(6) : "";
+    $("fcR").value = String(f ? f.r : 150);
+    if (!$("fcR").value) $("fcR").value = "150";
+    $("fcArr").checked = f ? !!(f.f & 1) : true;
+    $("fcLeave").checked = f ? !!(f.f & 2) : true;
+    $("fcMsg").textContent = "";
+    $("fenceForm").hidden = false; $("fenceAdd").hidden = true;
+    $("fcName").focus();
+  }
+  async function fenceSave(list) {
+    const r = await fetch("/api/fence", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({list})});
+    const j = await r.json().catch(() => ({}));
+    if (!j.ok) throw new Error(j.error || (r.status === 403 ? "Nur ein Admin kann Orte ändern." : "Fehler " + r.status));
+    fences = j.list || []; fenceNtf = !!j.ntf;
+  }
+  $("fenceAdd").addEventListener("click", () => fenceOpen(-1));
+  $("fcCancel").addEventListener("click", () => { $("fenceForm").hidden = true; renderFences(); });
+  $("fcHere").addEventListener("click", () => {
+    const j = locData || {};
+    if (!hasFix(j)) { $("fcMsg").textContent = "Das Modul kennt seinen Ort noch nicht – erst „Jetzt orten“."; return; }
+    $("fcLat").value = Number(j.lat).toFixed(6); $("fcLng").value = Number(j.lng).toFixed(6);
+    $("fcMsg").textContent = "Ort des Moduls übernommen.";
+  });
+  $("fcGps").addEventListener("click", () => {
+    if (!navigator.geolocation || !window.isSecureContext) { $("fcMsg").textContent = "Das Handy-GPS geht nur über die verschlüsselte Internet-Seite (https). Hier die Koordinaten von Hand eintragen."; return; }
+    $("fcMsg").textContent = "Standort wird vom Handy geholt…";
+    navigator.geolocation.getCurrentPosition(p => {
+      $("fcLat").value = p.coords.latitude.toFixed(6); $("fcLng").value = p.coords.longitude.toFixed(6);
+      $("fcMsg").textContent = "Standort vom Handy übernommen.";
+    }, () => { $("fcMsg").textContent = "Konnte den Handy-Standort nicht lesen (Berechtigung?)."; }, {enableHighAccuracy: true, timeout: 8000, maximumAge: 0});
+  });
+  $("fcSave").addEventListener("click", async () => {
+    const n = $("fcName").value.trim(), la = parseFloat($("fcLat").value.replace(",", ".")), lo = parseFloat($("fcLng").value.replace(",", "."));
+    const msg = $("fcMsg");
+    if (!n || new TextEncoder().encode(n).length > 24) { msg.textContent = "Bitte einen Namen (bis 24 Zeichen) eingeben."; return; }
+    if (!isFinite(la) || !isFinite(lo) || la < -90 || la > 90 || lo < -180 || lo > 180 || (la === 0 && lo === 0)) { msg.textContent = "Bitte gültige Koordinaten eingeben."; return; }
+    if (fences.some((f, i) => f.n === n && i !== fenceEdit)) { msg.textContent = "Einen Ort mit diesem Namen gibt es schon."; return; }
+    const item = {n, la: Math.round(la * 1e6) / 1e6, lo: Math.round(lo * 1e6) / 1e6, r: Number($("fcR").value), f: ($("fcArr").checked ? 1 : 0) | ($("fcLeave").checked ? 2 : 0)};
+    const list = fences.map(f => ({n: f.n, la: f.la, lo: f.lo, r: f.r, f: f.f}));
+    if (fenceEdit >= 0) list[fenceEdit] = item; else list.push(item);
+    msg.textContent = "Speichere …";
+    try {
+      await fenceSave(list);
+      $("fenceForm").hidden = true;
+      toast("Ort „" + n + "“ gespeichert");
+      renderFences();
+    } catch (e) { msg.textContent = e.message; }
+  });
+  async function fenceDel(i) {
+    if (!confirm("Ort „" + fences[i].n + "“ löschen?")) return;
+    try {
+      await fenceSave(fences.filter((f, k) => k !== i).map(f => ({n: f.n, la: f.la, lo: f.lo, r: f.r, f: f.f})));
+      toast("Ort gelöscht"); renderFences();
+    } catch (e) { toast(e.message, true); }
+  }
+
+  /* ---------- Makros ----------
+     Das Modul speichert sie und arbeitet sie selbst ab (/api/macros, /api/run). Schritte wie in
+     core/macro.h: k<Taste><s|l>, w<ms>, a<App>, i<Pfad>|<Taste>, s<Pfad>|<ms>, e<Art><Pfad>|<s>, f<n>, x */
+  let macros = [], macRun = null, macKey = null, macIp = "", macHost = "", macCap = 5000;
+  let macDraft = null; // {orig: Name oder "", n, s: [...]}
+  let mrec = null;      // laufende Aufnahme
+  let pendingRun = (() => { const m = /[#&]run=([^&]*)/.exec(location.hash); try { return m ? decodeURIComponent(m[1]) : ""; } catch (e) { return ""; } })();
+  const KEYLBL = ["Hoch", "Runter", "Rechts", "Links", "OK", "Zurück"], KEYSYM = ["↑", "↓", "→", "←", "OK", "↩"];
+  const APPLBL = Object.fromEntries(APPS.map(a => [a[0], a[1]]));
+  function secs(ms) { return (Math.round(ms / 100) / 10).toLocaleString("de-DE") + " s"; }
+  function stepInfo(st) {
+    const t = st[0], r = st.slice(1), bar = r.lastIndexOf("|");
+    switch (t) {
+      case "k": return {ico: KEYSYM[+r[0]] || "?", b: KEYLBL[+r[0]] || "Taste", s: r[1] === "l" ? "lang drücken" : "kurz drücken"};
+      case "w": return {ico: "⏱", b: "Warten", s: secs(+r)};
+      case "a": return {ico: "APP", b: APPLBL[r] || r, s: "App starten"};
+      case "i": return {ico: "IR", b: cardName(r.slice(0, bar)) + " · " + r.slice(bar + 1).replace(/_/g, " "), s: "Infrarot senden"};
+      case "s": return {ico: "SUB", b: cardName(r.slice(0, bar)), s: secs(+r.slice(bar + 1)) + " senden"};
+      case "e": return {ico: (KINDS[r[0]] || {}).short || "?", b: cardName(r.slice(1, bar)), s: r.slice(bar + 1) + " s emulieren"};
+      case "f": return {ico: "♪", b: "Flipper piepen", s: (r || "3") + "×"};
+      case "x": return {ico: "■", b: "Beenden", s: "Karte/Fernbedienung schließen"};
+    }
+    return {ico: "?", b: st, s: ""};
+  }
+  function macNeed(steps) {
+    let n = 0;
+    for (const st of steps) n |= st[0] === "k" || st[0] === "f" ? P.keys : st[0] === "a" ? P.apps : st[0] === "w" ? 0 : P.cards;
+    return n;
+  }
+  async function loadMacros() {
+    try {
+      const r = await fetch("/api/macros", {cache: "no-store"});
+      const j = await r.json();
+      if (!j.ok) return;
+      macros = Array.isArray(j.list) ? j.list.filter(m => m && typeof m.n === "string" && Array.isArray(m.s)) : [];
+      macRun = j.run || null; macKey = j.key === undefined ? null : j.key; macIp = j.ip || ""; macHost = j.host || ""; macCap = j.cap || 5000;
+      // Schnellwahl: gelöschte Makros raus
+      const names = new Set(macros.map(m => m.n));
+      if (favs.some(f => f.k === "m" && !names.has(f.p))) { favs = favs.filter(f => f.k !== "m" || names.has(f.p)); saveFavs(); }
+      renderFavs();
+      if ($("macSheet").classList.contains("open")) { if (!macDraft) macRenderList(); macRenderSc(); }
+    } catch (e) {}
+  }
+  async function saveMacros(list) {
+    const r = await fetch("/api/macros", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({list})});
+    const j = await r.json().catch(() => ({}));
+    if (!j.ok) throw new Error(j.error || (r.status === 403 ? "Dafür fehlen dir Rechte (alle Schritte aller Makros)." : "Fehler " + r.status));
+    macros = j.list; macRun = j.run || null;
+    return j;
+  }
+  async function runMacro(name, stop) {
+    haptic();
+    try {
+      const r = await fetch("/api/run?" + (stop ? "stop=1" : "m=" + encodeURIComponent(name)), {method: "POST"});
+      const j = await r.json().catch(() => ({}));
+      if (j.ok) { if (!stop) { macRun = {n: name, i: 0, of: (macros.find(m => m.n === name) || {s: []}).s.length}; macRenderRun(); } toast(j.msg); }
+      else toast(j.error || (r.status === 403 ? "Dafür fehlen dir Rechte." : "Makro ging nicht (Fehler " + r.status + ")"), true);
+    } catch (e) { toast("Keine Verbindung zum Modul", true); }
+  }
+  function macErr(m) {
+    if (m.w === "stop") return "abgebrochen";
+    if (m.w === "conn") return "Flipper nicht verbunden";
+    if (m.w === "time") return "keine Antwort vom Flipper";
+    if (m.s === 22) return "ging nicht (Taste/Signal nicht in der Datei, Frequenz gesperrt oder App unbekannt?)";
+    return EMU_ERR[m.s] || "Fehler " + m.s;
+  }
+  function onMacro(m) {
+    macRun = m.st === "run" ? {n: m.n, i: m.i, of: m.of} : null;
+    if (m.st === "ok") toast("✓ Makro „" + m.n + "“ fertig");
+    else if (m.st === "err") toast("Makro „" + m.n + "“" + (m.w === "stop" ? " " : ", Schritt " + (m.i + 1) + ": ") + macErr(m), m.w !== "stop");
+    macRenderRun();
+  }
+  function macRenderRun() {
+    renderFavs();
+    if ($("macSheet").classList.contains("open") && !macDraft) macRenderList();
+  }
+  function openMacros() {
+    haptic(); releaseAll();
+    openSheetEl("macSheet");
+    macDraft = null; macShowList();
+    loadMacros();
+  }
+  function macShowList() {
+    macDraft = null;
+    $("macTitle").textContent = "Makros";
+    $("macListBox").hidden = false; $("macEdit").hidden = true; $("macBack").hidden = true; $("macPick").hidden = true; $("macNote").hidden = false;
+    macRenderList(); macRenderSc();
+  }
+  const PLAY = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l13-7.5z"/></svg>', STOPI = '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>';
+  function macRenderList() {
+    const list = $("macList");
+    list.innerHTML = "";
+    if (!macros.length) { list.innerHTML = '<div class="cardmsg">Noch keine Makros. Tippe auf „+ Neues Makro“ und nimm auf, was der Flipper tun soll.</div>'; return; }
+    for (const m of macros) {
+      const run = macRun && macRun.n === m.n, fav = favs.some(f => f.k === "m" && f.p === m.n);
+      const row = document.createElement("div");
+      row.className = "macrow" + (run ? " run" : "");
+      row.innerHTML = '<button class="play" type="button" aria-label="' + (run ? "Abbrechen" : "Starten") + '">' + (run ? STOPI : PLAY) + '</button><div class="netinfo"><b>' + esc(m.n) +
+        "</b><small>" + (run ? '<span class="new">läuft · Schritt ' + (macRun.i + 1) + " von " + macRun.of + "</span>" : m.s.length + (m.s.length === 1 ? " Schritt" : " Schritte")) +
+        '</small></div><button class="star' + (fav ? " on" : "") + '" type="button" aria-label="Schnellwahl">' + (fav ? "★" : "☆") + '</button><button class="edit" type="button">Bearbeiten</button>';
+      row.querySelector(".play").addEventListener("click", () => runMacro(m.n, run));
+      row.querySelector(".star").addEventListener("click", () => macToggleFav(m.n));
+      row.querySelector(".edit").addEventListener("click", () => macEdit(m));
+      row.querySelector(".netinfo").addEventListener("click", () => macEdit(m));
+      list.appendChild(row);
+    }
+  }
+  function macToggleFav(name) {
+    haptic();
+    if (favs.some(f => f.k === "m" && f.p === name)) favs = favs.filter(f => !(f.k === "m" && f.p === name));
+    else if (favs.length >= 24) return toast("Höchstens 24 Einträge in der Schnellwahl", true);
+    else favs.push({k: "m", p: name});
+    renderFavs(); saveFavs(); macRenderList();
+  }
+  function macEdit(m) {
+    haptic();
+    macOpenDraft(m ? {orig: m.n, n: m.n, s: m.s.slice()} : {orig: "", n: "", s: []});
+  }
+  function macOpenDraft(d) {
+    macDraft = d;
+    $("macTitle").textContent = d.orig ? "Makro bearbeiten" : "Neues Makro";
+    $("macListBox").hidden = true; $("macEdit").hidden = false; $("macBack").hidden = false;
+    $("macName").value = d.n;
+    $("macDel").hidden = !d.orig; $("macTry").hidden = !d.orig;
+    $("macSave").style.gridColumn = d.orig ? "" : "1/-1";
+    $("macNote").hidden = true;
+    $("macMsg").textContent = ""; $("macPick").hidden = true;
+    macRenderSteps();
+  }
+  function macRenderSteps() {
+    const box = $("macSteps"), d = macDraft;
+    $("macCount").textContent = d.s.length ? "(" + d.s.length + " von 40)" : "";
+    box.innerHTML = "";
+    if (!d.s.length) { box.innerHTML = '<div class="macempty">Noch keine Schritte. Am einfachsten: <b>Aufnehmen</b> und am Flipper machen, was das Makro tun soll – Tasten, Apps, Karten, Fernbedienungen. Pausen werden mit aufgenommen.</div>'; return; }
+    d.s.forEach((st, i) => {
+      const inf = stepInfo(st), row = document.createElement("div");
+      row.className = "macstep";
+      row.innerHTML = '<span class="card-ico">' + esc(inf.ico) + '</span><div class="netinfo"><b>' + esc(inf.b) + "</b><small>" + esc(inf.s) + (/[kwsef]/.test(st[0]) ? " · ändern" : "") +
+        '</small></div><button class="mv" type="button" aria-label="Nach oben"' + (i ? "" : " disabled") + '>↑</button><button class="rm" type="button" aria-label="Entfernen">✕</button>';
+      row.querySelector(".netinfo").addEventListener("click", () => macChangeStep(i));
+      row.querySelector(".mv").addEventListener("click", () => { haptic(); [d.s[i - 1], d.s[i]] = [d.s[i], d.s[i - 1]]; macRenderSteps(); });
+      row.querySelector(".rm").addEventListener("click", () => { haptic(); d.s.splice(i, 1); macRenderSteps(); });
+      box.appendChild(row);
+    });
+    box.scrollTop = box.scrollHeight;
+  }
+  function askNum(q, def, min, max) {
+    const v = prompt(q, String(def).replace(".", ","));
+    if (v === null) return null;
+    const n = Number(String(v).replace(",", ".").trim());
+    if (!isFinite(n) || n < min || n > max) { toast("Bitte eine Zahl von " + String(min).replace(".", ",") + " bis " + max, true); return null; }
+    return n;
+  }
+  function macChangeStep(i) {
+    const d = macDraft, st = d.s[i], t = st[0], r = st.slice(1), bar = r.lastIndexOf("|");
+    let v;
+    if (t === "k") d.s[i] = "k" + r[0] + (r[1] === "l" ? "s" : "l");
+    else if (t === "w") { if ((v = askNum("Wie lange warten (Sekunden)?", +r / 1000, 0.1, 60)) === null) return; d.s[i] = "w" + Math.round(v * 1000); }
+    else if (t === "s") { if ((v = askNum("Wie lange senden (Sekunden, 0,3–10)?", +r.slice(bar + 1) / 1000, 0.3, 10)) === null) return; d.s[i] = "s" + r.slice(0, bar) + "|" + Math.round(v * 1000); }
+    else if (t === "e") { if ((v = askNum("Wie lange emulieren (Sekunden, 1–600)?", +r.slice(bar + 1), 1, 600)) === null) return; d.s[i] = "e" + r.slice(0, bar) + "|" + Math.round(v); }
+    else if (t === "f") { if ((v = askNum("Wie oft piepen (1–10)?", +(r || 3), 1, 10)) === null) return; d.s[i] = "f" + Math.round(v); }
+    else return;
+    haptic(); macRenderSteps();
+  }
+  function macAdd(st) {
+    const d = macDraft;
+    if (d.s.length >= 40) return toast("Höchstens 40 Schritte", true);
+    d.s.push(st); haptic(); macRenderSteps();
+  }
+  function macPick(kind) {
+    const box = $("macPick");
+    if (!box.hidden && box.dataset.kind === kind) { box.hidden = true; return; }
+    box.dataset.kind = kind; box.hidden = false; box.innerHTML = "";
+    const chip = (label, fn) => { const b = document.createElement("button"); b.type = "button"; b.className = "chip"; b.innerHTML = label; b.addEventListener("click", fn); box.appendChild(b); };
+    if (kind === "key") {
+      box.innerHTML = '<span class="hint">Antippen = kurz, gedrückt halten = lang</span>';
+      KEYLBL.forEach((l, k) => {
+        const b = document.createElement("button"); b.type = "button"; b.className = "chip"; b.textContent = KEYSYM[k] + " " + l;
+        let t0 = 0;
+        b.addEventListener("pointerdown", () => { t0 = Date.now(); });
+        b.addEventListener("click", () => macAdd("k" + k + (t0 && Date.now() - t0 >= 400 ? "l" : "s")));
+        b.addEventListener("contextmenu", e => e.preventDefault());
+        box.appendChild(b);
+      });
+    } else if (kind === "app") {
+      for (const [name, label] of APPS) chip(esc(label), () => macAdd("a" + name));
+    } else if (kind === "fav") {
+      const items = favs.filter(f => f.k !== "m");
+      if (!items.length) box.innerHTML = '<span class="hint">Noch nichts in der Schnellwahl. Markiere Karten, Infrarot-Tasten oder Sub-GHz-Signale mit ☆ – oder nimm sie mit „Aufnehmen“ auf.</span>';
+      for (const f of items) {
+        const label = '<span class="kind">' + KINDS[f.k].short + "</span>" + esc(cardName(f.p) + (f.b ? " · " + f.b.replace(/_/g, " ") : ""));
+        chip(label, () => macAdd(f.k === "f" ? "i" + f.p + "|" + (f.b || "") : f.k === "s" ? "s" + f.p + "|1000" : "e" + f.k + f.p + "|10"));
+      }
+    }
+  }
+  $("macAddRow").addEventListener("click", e => {
+    const b = e.target.closest("[data-add]"); if (!b || !macDraft) return;
+    const a = b.dataset.add;
+    if (a === "wait") return macAdd("w1000");
+    if (a === "find") return macAdd("f3");
+    if (a === "stop") return macAdd("x");
+    macPick(a);
+  });
+  function macValidName(n) {
+    if (!n) return "Bitte einen Namen eingeben.";
+    if (new TextEncoder().encode(n).length > 31) return "Der Name ist zu lang.";
+    if (macros.some(m => m.n === n && m.n !== macDraft.orig)) return "Ein Makro mit diesem Namen gibt es schon.";
+    return "";
+  }
+  $("macSave").addEventListener("click", async () => {
+    const d = macDraft, n = $("macName").value.trim(), msg = $("macMsg");
+    const bad = macValidName(n) || (!d.s.length ? "Das Makro hat noch keine Schritte." : "");
+    if (bad) { msg.className = "formmsg err"; msg.textContent = bad; return; }
+    if ((macNeed(d.s) & me.pm) !== macNeed(d.s)) { msg.className = "formmsg err"; msg.textContent = "Dir fehlen Rechte für einige Schritte."; return; }
+    const list = macros.map(m => m.n === d.orig ? {n, s: d.s} : m);
+    if (!d.orig) list.push({n, s: d.s});
+    msg.className = "formmsg"; msg.textContent = "Speichere …";
+    try {
+      await saveMacros(list);
+      if (d.orig && d.orig !== n) { favs = favs.map(f => f.k === "m" && f.p === d.orig ? {k: "m", p: n} : f); saveFavs(); }
+      toast("Makro „" + n + "“ gespeichert");
+      macShowList(); renderFavs();
+    } catch (e) { msg.className = "formmsg err"; msg.textContent = e.message; }
+  });
+  $("macDel").addEventListener("click", async () => {
+    const d = macDraft;
+    if (!d.orig || !confirm("Makro „" + d.orig + "“ löschen?")) return;
+    try {
+      await saveMacros(macros.filter(m => m.n !== d.orig));
+      favs = favs.filter(f => !(f.k === "m" && f.p === d.orig)); saveFavs();
+      toast("Makro gelöscht"); macShowList(); renderFavs();
+    } catch (e) { $("macMsg").className = "formmsg err"; $("macMsg").textContent = e.message; }
+  });
+  $("macTry").addEventListener("click", () => { if (macDraft && macDraft.orig) runMacro(macDraft.orig); });
+  $("macBack").addEventListener("click", () => { haptic(); macShowList(); });
+  $("macNew").addEventListener("click", () => macEdit(null));
+  $("macClose").addEventListener("click", () => { macDraft = null; closeSheets(); });
+  $("macName").addEventListener("input", () => { if (macDraft) macDraft.n = $("macName").value; });
+
+  /* Aufnahme: was man in der App am Flipper tut, wird zu Schritten (mit den Pausen dazwischen) */
+  $("macRec").addEventListener("click", () => {
+    if (!wsOpen || link !== 2) return toast("Flipper ist nicht verbunden", true);
+    macDraft.n = $("macName").value;
+    mrec = {draft: macDraft, n0: macDraft.s.length, last: 0, emu: null, btn: null};
+    closeSheets();
+    $("recBar").hidden = false; recUpdate();
+    toast("Aufnahme läuft – bediene jetzt den Flipper");
+  });
+  function recUpdate() { if (mrec) { const n = mrec.draft.s.length - mrec.n0; $("recTxt").textContent = n === 1 ? "1 Schritt" : n + " Schritte"; } }
+  function recAdd(st, t0) {
+    if (!mrec) return;
+    const s = mrec.draft.s;
+    if (mrec.last && s.length > mrec.n0) {
+      const gap = Math.min(t0 - mrec.last, 60000);
+      if (gap >= 600 && s.length < 40) s.push("w" + Math.round(gap / 100) * 100);
+    }
+    if (s.length >= 40) { toast("Höchstens 40 Schritte", true); return -1; }
+    s.push(st); mrec.last = Date.now(); recUpdate();
+    return s.length - 1;
+  }
+  function recEmuEnd() { // Karte beendet: Dauer eintragen
+    if (!mrec || !mrec.emu) return;
+    const e = mrec.emu, sec = Math.max(1, Math.min(600, Math.round((Date.now() - e.t) / 1000)));
+    if (e.i >= 0) mrec.draft.s[e.i] = "e" + e.k + e.p + "|" + sec;
+    mrec.emu = null; mrec.last = Date.now();
+  }
+  function recEnd(keep) {
+    if (!mrec) return;
+    recEmuEnd();
+    const r = mrec; mrec = null;
+    $("recBar").hidden = true;
+    if (!keep) r.draft.s.length = r.n0;
+    openSheetEl("macSheet");
+    macOpenDraft(r.draft); // Entwurf (auch eines bestehenden Makros) weiter bearbeiten
+    if (keep) toast((r.draft.s.length - r.n0) + " Schritte aufgenommen");
+  }
+  $("recDone").addEventListener("click", () => recEnd(true));
+  $("recCancel").addEventListener("click", () => recEnd(false));
+
+  /* Kurzbefehle (Siri) */
+  function macRenderSc() {
+    const b = $("macScBody");
+    if (macKey === null) { b.innerHTML = '<p class="note">Kurzbefehle richtet ein Admin ein.</p>'; return; }
+    if (!macKey) {
+      b.innerHTML = '<p class="note">Mit der App „Kurzbefehle“ startest du ein Makro per Siri, Tipp auf dem Home-Bildschirm oder Automation – ohne diese Seite zu öffnen. Dafür bekommt das Modul einen geheimen Schlüssel.</p><button class="btn primary" id="scOn" type="button">Kurzbefehle erlauben</button>';
+      $("scOn").addEventListener("click", () => macKeySet("new"));
+      return;
+    }
+    if (!macros.length) { b.innerHTML = '<p class="note">Lege zuerst ein Makro an.</p>'; return; }
+    const sel = $("scSel") ? $("scSel").value : macros[0].n, cur = macros.some(m => m.n === sel) ? sel : macros[0].n;
+    const host = macIp || (macHost ? macHost + ".local" : location.host), url = "http://" + host + "/api/run?k=" + macKey + "&m=" + encodeURIComponent(cur) + "&text=1";
+    let away = pageBase() + "#run=" + encodeURIComponent(cur);
+    b.innerHTML = '<div class="field"><label for="scSel">Makro</label><select id="scSel">' + macros.map(m => "<option" + (m.n === cur ? " selected" : "") + ">" + esc(m.n) + "</option>").join("") + "</select></div>" +
+      '<b>Im WLAN (im Hintergrund, schnell)</b><code class="macurl" id="scUrl">' + esc(url) + '</code><button class="btn ghost" id="scCopy" type="button">Adresse kopieren</button>' +
+      "<ol><li>App <b>Kurzbefehle</b> öffnen → <b>＋</b> → Aktion <b>„Inhalt von URL abrufen“</b>.</li><li>Die kopierte Adresse einfügen.</li>" +
+      "<li>Optional: Aktion <b>„Mitteilung anzeigen“</b> mit „Inhalt von URL“ – dann siehst du, ob es geklappt hat.</li>" +
+      "<li>Den Kurzbefehl so nennen, wie du es zu Siri sagen willst, z. B. „" + esc(cur) + "“.</li></ol>" +
+      '<p class="note">Geht, wenn das iPhone im selben WLAN ist wie das Modul (oder im WLAN des Moduls). Die Adresse enthält den geheimen Schlüssel – nicht weitergeben.</p>' +
+      '<b>Unterwegs (öffnet diese App)</b><code class="macurl" id="scAway">' + esc(away) + '</code><button class="btn ghost" id="scCopy2" type="button">Adresse kopieren</button>' +
+      '<p class="note">Aktion <b>„URL öffnen“</b>: öffnet die App in Safari und startet das Makro über den Fernzugriff. Safari muss dafür einmal mit dem Modul gekoppelt sein (Kopplungslink in Safari öffnen).</p>' +
+      '<div class="fvbtns"><button class="btn ghost" id="scNew" type="button">Schlüssel erneuern</button><button class="btn danger" id="scOff" type="button">Kurzbefehle sperren</button></div>';
+    $("scSel").addEventListener("change", macRenderSc);
+    $("scCopy").addEventListener("click", () => copyText(url));
+    $("scCopy2").addEventListener("click", () => copyText(away));
+    $("scNew").addEventListener("click", () => { if (confirm("Neuer Schlüssel? Vorhandene Kurzbefehle funktionieren dann nicht mehr, bis du die neue Adresse einträgst.")) macKeySet("new"); });
+    $("scOff").addEventListener("click", () => { if (confirm("Kurzbefehle sperren? Vorhandene Kurzbefehle funktionieren dann nicht mehr.")) macKeySet("off"); });
+  }
+  async function copyText(t) {
+    try { await navigator.clipboard.writeText(t); toast("Kopiert"); }
+    catch (e) { prompt("Zum Kopieren:", t); }
+  }
+  async function macKeySet(v) {
+    try {
+      const r = await fetch("/api/macros", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({key: v})});
+      const j = await r.json();
+      if (!j.ok) throw new Error(j.error || "Fehler " + r.status);
+      macKey = j.key; macIp = j.ip || ""; macHost = j.host || "";
+      macRenderSc();
+      toast(v === "off" ? "Kurzbefehle gesperrt" : "Neuer Schlüssel – Adresse jetzt kopieren");
+    } catch (e) { toast(e.message, true); }
+  }
+  window.FRMac = {get draft() { return macDraft; }, get list() { return macros; }}; // für Tests
+  function runPending() { // Link „…#run=Name“ (iOS-Kurzbefehl „URL öffnen“)
+    if (!pendingRun) return;
+    const name = pendingRun; pendingRun = "";
+    try { history.replaceState(null, "", location.pathname + location.search + location.hash.replace(/([#&])run=[^&]*&?/, "$1").replace(/[#&]$/, "")); } catch (e) {}
+    setTimeout(() => runMacro(name), 400);
+  }
+
   /* ---------- Flipper finden ----------
      „F5“: Der Flipper piept, vibriert und blinkt fünfmal (alle 2,5 s). Nochmal tippen = aufhören. */
   let findUntil = 0, findTimer = 0;
@@ -4405,6 +4968,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     if (!may(P.keys)) return toast("Dafür fehlt dir das Recht „Flipper bedienen“.", true);
     if (Date.now() < findUntil) { send("F0"); findDone(); return toast("Piepen beendet"); }
     if (!wsOpen || !send("F5")) return toast("Keine Verbindung zum Modul", true);
+    if (mrec) recAdd("f5", Date.now());
     findUntil = Date.now() + 5 * 2500 + 1500;
     $("findBtn").classList.add("on");
     clearTimeout(findTimer);

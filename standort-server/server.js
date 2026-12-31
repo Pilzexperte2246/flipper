@@ -2,10 +2,12 @@
 /* Standort-Abfrage: Das Handy schickt eine Liste von WLAN-Routern, dieser Server fragt die Google Geolocation API.
  * Der API-Schlüssel steht nur in der Umgebung des Servers (Railway: Variables) und verlässt ihn nur Richtung Google.
  *
- *   GOOGLE_API_KEY  Schlüssel, in der Google Cloud Console auf die Geolocation API beschränkt
+ *   GOOGLE_API_KEY  nur für die Suche nach Router-Adressen: Schlüssel, in der Google Cloud Console auf die Geolocation API beschränkt
  *   PASSWORT        Zugang zur Seite, mindestens 12 Zeichen
  *   GRENZE_TAG      höchstens so viele Abfragen am Tag (ab Werk 50)
  *   GRENZE_MONAT    … und im Monat (ab Werk 1000; Google: 10.000 gratis, das Modul zählt extra)
+ *   WIGLE_TOKEN     nur für die Suche nach WLAN-Namen: „API-Name:API-Token“ aus dem eigenen WiGLE-Konto
+ *   GRENZE_WIGLE    höchstens so viele WiGLE-Abfragen am Tag (ab Werk 20; WiGLE selbst erlaubt neuen Konten oft weniger)
  *
  * Gespeichert oder protokolliert wird kein Standort und kein Router. */
 const http = require("node:http"), fs = require("node:fs"), path = require("node:path"), crypto = require("node:crypto");
@@ -14,12 +16,13 @@ const env = process.env;
 const num = (v, d) => (/^\d{1,6}$/.test(v || "") ? Number(v) : d);
 const KEY = (env.GOOGLE_API_KEY || "").trim();
 const PW = (env.PASSWORT || "").trim();
-const LIMIT = {day: num(env.GRENZE_TAG, 50), month: num(env.GRENZE_MONAT, 1000)};
+const LIMIT = {day: num(env.GRENZE_TAG, 50), month: num(env.GRENZE_MONAT, 1000), wigle: num(env.GRENZE_WIGLE, 20)};
+const WIGLE = (t => (t.includes(":") ? Buffer.from(t.replace(/\s*:\s*/, ":")).toString("base64") : t))((env.WIGLE_TOKEN || "").trim().replace(/^Basic\s+/i, ""));
+const WIGLE_URL = env.WIGLE_URL || "https://api.wigle.net/api/v2/network/search"; // andere Adresse nur für den Test
 const GOOGLE = env.GOOGLE_URL || "https://www.googleapis.com/geolocation/v1/geolocate"; // andere Adresse nur für den Test
 const PW_MIN = 12, AP_MAX = 20, COOKIE_DAYS = 180;
 
 const missing = [];
-if (!KEY) missing.push("GOOGLE_API_KEY fehlt");
 if (!PW) missing.push("PASSWORT fehlt");
 else if (PW.length < PW_MIN) missing.push("PASSWORT ist zu kurz (mindestens " + PW_MIN + " Zeichen)");
 
@@ -44,13 +47,13 @@ function failed(ip) {
 }
 
 /* ---- Zähler (wie Google nach US-Westküstenzeit; beginnt bei jedem Serverstart neu) ---- */
-const since = Date.now(), used = {d: "", m: "", day: 0, month: 0};
+const since = Date.now(), used = {d: "", m: "", day: 0, month: 0, wigle: 0};
 const pt = new Intl.DateTimeFormat("en-CA", {timeZone: "America/Los_Angeles", year: "numeric", month: "2-digit", day: "2-digit"});
 function usage() {
   const d = pt.format(new Date()), m = d.slice(0, 7);
-  if (used.d !== d) { used.d = d; used.day = 0; }
+  if (used.d !== d) { used.d = d; used.day = used.wigle = 0; }
   if (used.m !== m) { used.m = m; used.month = 0; }
-  return {day: used.day, month: used.month, dayMax: LIMIT.day, monthMax: LIMIT.month, since};
+  return {day: used.day, month: used.month, dayMax: LIMIT.day, monthMax: LIMIT.month, wigle: used.wigle, wigleMax: LIMIT.wigle, since};
 }
 
 /* ---- Router prüfen: Google braucht mindestens zwei feste mit weltweit eindeutiger Adresse ---- */
@@ -92,6 +95,7 @@ function why(status, e) {
   return status >= 500 ? "Google ist gerade gestört." : "Unerwartete Antwort von Google.";
 }
 async function ask(list) {
+  if (!KEY) return [503, {ok: false, err: "Dafür fehlt noch GOOGLE_API_KEY in Railway."}];
   const {aps, bad} = clean(list);
   if (aps.length < 2) return [400, {ok: false, err: "Google braucht mindestens 2 brauchbare Router, gefunden: " + aps.length + ".", bad}];
   const u = usage();
@@ -117,6 +121,92 @@ async function ask(list) {
   return [status === 404 ? 404 : 502, {ok: false, err: why(status, e), request, response, bad}];
 }
 
+/* ---- Suche nach WLAN-Namen (WiGLE) ----
+ * Ein Name allein beweist nichts: Viele gibt es oft, und mit einem einzelnen ließe sich die Wohnung eines anderen suchen.
+ * Deshalb gibt es einen Ort nur, wenn mindestens NAMES_MIN verschiedene Namen dort dicht beieinander liegen. */
+const NAMES_MIN = 3, NEAR = 400, ASK_MAX = 6;
+const AREA = {dach: [45.8, 55.1, 5.8, 17.2], welt: null};
+const dist = (a, b) => {
+  const R = Math.PI / 180, h = Math.sin((b.lat - a.lat) * R / 2) ** 2 + Math.cos(a.lat * R) * Math.cos(b.lat * R) * Math.sin((b.lng - a.lng) * R / 2) ** 2;
+  return 12742000 * Math.asin(Math.sqrt(h));
+};
+/* Fährt herum, gibt es überall oder will nicht gefunden werden (_nomap) */
+const USELESS = /_nomap$|iphone|ipad|androidap|galaxy|wifionice|wifi@db|flix|^(telekom(_fon|_icc)?|vodafone (hot|home)spot|vodafone wifi|unitymedia.*spot|eduroam|bayernwlan|guest|gast|wlan|wifi|default|linksys|netgear|tp-link|free.?wi-?fi|o2-wlan|freifunk.*)$/i;
+function rare(n) { // je höher, desto seltener dürfte der Name sein
+  if (/^fritz!?box \d{4}( \w+)?$/i.test(n)) return 1;
+  if (/^(fritz!?box|speedport|vodafone|easybox|magentawlan|o2-wlan|connect ?box|homebox)\b/i.test(n)) return 5;
+  if (/^wlan-\d{6}$/i.test(n)) return 12;
+  return 8 + Math.min(n.length, 20) / 2 + (/\d/.test(n) ? 1 : 0);
+}
+function cleanNames(l) {
+  const m = new Map(); let bad = 0;
+  for (const x of Array.isArray(l) ? l.slice(0, 200) : []) {
+    const n = typeof x === "string" ? x.trim() : "";
+    if (n.length < 2 || Buffer.byteLength(n) > 32 || /[\u0000-\u001f%]/.test(n) || USELESS.test(n)) bad++; else m.set(n.toLowerCase(), n);
+  }
+  return {bad, names: [...m.values()].sort((a, b) => rare(b) - rare(a)).slice(0, 15)};
+}
+async function wigle(name, box) {
+  const q = new URLSearchParams({ssid: name, onlymine: "false", freenet: "false", paynet: "false"});
+  if (box) ["latrange1", "latrange2", "longrange1", "longrange2"].forEach((k, i) => q.set(k, box[i].toFixed(6)));
+  used.wigle++;
+  const r = await fetch(WIGLE_URL + "?" + q, {headers: {Authorization: "Basic " + WIGLE, Accept: "application/json"}, signal: AbortSignal.timeout(15000), redirect: "error"});
+  const j = await r.json().catch(() => ({}));
+  if (r.status === 429 || /too many/i.test(j.message || "")) throw {say: "WiGLE erlaubt heute keine weiteren Abfragen. Neue Konten dürfen nur wenige am Tag. Versuch es morgen wieder."};
+  if (r.status === 401 || r.status === 403) throw {say: "WiGLE lehnt die Anmeldung ab. Prüfe WIGLE_TOKEN in Railway."};
+  if (!r.ok || j.success === false || !Array.isArray(j.results)) { console.error("WiGLE-Fehler:", r.status); throw {say: "WiGLE hat nicht richtig geantwortet. Versuch es später noch einmal."}; }
+  const hits = j.results.filter(h => String(h.ssid || "").toLowerCase() === name.toLowerCase() && Number.isFinite(h.trilat) && Number.isFinite(h.trilong) && (h.trilat || h.trilong))
+    .map(h => ({name, lat: h.trilat, lng: h.trilong}));
+  return {hits, all: (Number(j.totalResults) || 0) <= j.results.length};
+}
+/* Stellen, an denen die meisten verschiedenen Namen dicht beieinander liegen; beste zuerst, jede nur einmal */
+function places(hits) {
+  const l = hits.map(c => { const near = hits.filter(h => dist(c, h) <= NEAR); return {c, near, n: new Set(near.map(h => h.name)).size}; }).sort((a, b) => b.n - a.n), out = [];
+  for (const x of l) if (!out.some(o => dist(o.c, x.c) <= 2 * NEAR)) out.push(x);
+  return out;
+}
+let searching = false;
+async function find(list, area) {
+  if (!WIGLE) return [503, {ok: false, err: "Dafür fehlt noch WIGLE_TOKEN in Railway."}];
+  const {names, bad} = cleanNames(list);
+  if (names.length < NAMES_MIN) return [400, {ok: false, bad, err: "Es braucht mindestens " + NAMES_MIN + " brauchbare Namen, gefunden: " + names.length + "."}];
+  if (searching) return [429, {ok: false, err: "Es läuft schon eine Suche. Warte kurz."}];
+  searching = true;
+  const base = AREA[area === "welt" ? "welt" : "dach"], hits = [], asked = new Map(), dead = [], local = new Set();
+  let n = 0;
+  try {
+    for (;; n++) {
+      const pl = places(hits), top = pl[0];
+      if (top && top.n >= NAMES_MIN && !(pl[1] && pl[1].n === top.n)) {
+        const k = top.near, lat = k.reduce((s, h) => s + h.lat, 0) / k.length, lng = k.reduce((s, h) => s + h.lng, 0) / k.length;
+        return [200, {ok: true, lat, lng, acc: Math.max(50, Math.round(Math.max(...k.map(h => dist({lat, lng}, h))))), match: top.n, names: names.length, asked: n, bad}];
+      }
+      if (n >= ASK_MAX) break;
+      usage();
+      if (used.wigle >= LIMIT.wigle) return [429, {ok: false, err: "Tagesgrenze für WiGLE erreicht (" + LIMIT.wigle + "). Sie steht in Railway unter GRENZE_WIGLE."}];
+      /* Kandidat: zwei Namen beieinander, oder ein Name, den es nur an höchstens zwei Stellen gibt. Dort gezielt nach weiteren suchen */
+      let step = null;
+      for (const c of pl.filter(x => x.n > 1 || pl.length <= 2)) {
+        const key = c.c.lat.toFixed(3) + c.c.lng.toFixed(3);
+        if (dead.filter(d => d === key).length >= 3) continue;
+        const nm = names.find(x => !local.has(key + x) && !(asked.get(x) === true) && !c.near.some(h => h.name === x));
+        if (nm) { step = {nm, key, box: [c.c.lat - .006, c.c.lat + .006, c.c.lng - .009, c.c.lng + .009]}; break; }
+      }
+      const next = step ? step.nm : names.find(x => !asked.has(x));
+      if (!next) break;
+      const w = await wigle(next, step ? step.box : base);
+      if (step) { local.add(step.key + next); if (!w.hits.length) dead.push(step.key); hits.push(...w.hits); }
+      else { asked.set(next, w.all); if (w.all) hits.push(...w.hits); } // zu häufig: erst in der Nähe eines Kandidaten brauchbar
+    }
+    const m = (places(hits)[0] || {n: 0}).n;
+    return [404, {ok: false, bad, asked: n, err: m < 2 ? "WiGLE kennt an keiner Stelle mehrere dieser Namen." : "Nur " + m + " Namen passen zusammen. Das ist zu unsicher für einen Ort. Mit mehr Namen klappt es eher."}];
+  } catch (e) {
+    if (e && e.say) return [502, {ok: false, err: e.say, asked: n + 1}];
+    console.error("WiGLE nicht erreichbar:", e.name);
+    return [502, {ok: false, err: "WiGLE ist gerade nicht erreichbar. Versuch es später noch einmal."}];
+  } finally { searching = false; }
+}
+
 /* ---- Webserver ---- */
 const PAGE = fs.readFileSync(path.join(__dirname, "seite.html"), "utf8");
 const hash = t => "'sha256-" + crypto.createHash("sha256").update(t).digest("base64") + "'";
@@ -139,14 +229,14 @@ function read(req) {
 async function handle(req, res) {
   const p = new URL(req.url, "http://x").pathname;
   if (req.method === "GET" && p === "/") { res.writeHead(200, {...HEAD, "Content-Type": "text/html; charset=utf-8"}); return res.end(PAGE); }
-  if (req.method === "GET" && p === "/api/status") { const l = loggedIn(req); return json(res, 200, {setup: missing, login: l, usage: l ? usage() : null}); }
-  if (req.method !== "POST" || !["/api/login", "/api/logout", "/api/ort"].includes(p)) return json(res, 404, {ok: false, err: "Gibt es hier nicht."});
+  if (req.method === "GET" && p === "/api/status") { const l = loggedIn(req); return json(res, 200, {setup: missing, login: l, google: l && !!KEY, wigle: l && !!WIGLE, usage: l ? usage() : null}); }
+  if (req.method !== "POST" || !["/api/login", "/api/logout", "/api/ort", "/api/namen"].includes(p)) return json(res, 404, {ok: false, err: "Gibt es hier nicht."});
   /* application/json kann keine fremde Website ohne Rückfrage schicken; dazu SameSite=Strict am Cookie */
   if (!/^application\/json\b/.test(req.headers["content-type"] || "")) return json(res, 415, {ok: false, err: "Nur JSON."});
   if (missing.length) return json(res, 503, {ok: false, err: "Server noch nicht eingerichtet."});
   const secure = req.headers["x-forwarded-proto"] === "http" || env.OHNE_HTTPS === "1" ? "" : "; Secure"; // OHNE_HTTPS nur für den Test
   if (p === "/api/logout") return json(res, 200, {ok: true}, {"Set-Cookie": "sitzung=; Path=/; Max-Age=0; HttpOnly; SameSite=Strict" + secure});
-  if (p === "/api/ort" && !loggedIn(req)) return json(res, 401, {ok: false, err: "Bitte neu anmelden."});
+  if ((p === "/api/ort" || p === "/api/namen") && !loggedIn(req)) return json(res, 401, {ok: false, err: "Bitte neu anmelden."});
   let b;
   try { b = await read(req); } catch (e) { return json(res, 400, {ok: false, err: "Anfrage nicht lesbar."}); }
   if (p === "/api/login") {
@@ -154,9 +244,9 @@ async function handle(req, res) {
     if (blocked(ip)) return json(res, 429, {ok: false, err: "Zu viele falsche Versuche. Warte 15 Minuten."});
     if (!b || typeof b.pw !== "string" || !same(b.pw.trim(), PW)) { failed(ip); return json(res, 403, {ok: false, err: "Das Passwort stimmt nicht."}); }
     const t = String(Math.floor(Date.now() / 1000) + COOKIE_DAYS * 86400);
-    return json(res, 200, {ok: true, usage: usage()}, {"Set-Cookie": "sitzung=" + t + "." + mac(t) + "; Path=/; Max-Age=" + COOKIE_DAYS * 86400 + "; HttpOnly; SameSite=Strict" + secure});
+    return json(res, 200, {ok: true, google: !!KEY, wigle: !!WIGLE, usage: usage()}, {"Set-Cookie": "sitzung=" + t + "." + mac(t) + "; Path=/; Max-Age=" + COOKIE_DAYS * 86400 + "; HttpOnly; SameSite=Strict" + secure});
   }
-  const [code, out] = await ask(b && b.aps);
+  const [code, out] = p === "/api/namen" ? await find(b && b.names, b && b.area) : await ask(b && b.aps);
   json(res, code, {...out, usage: usage()});
 }
 const srv = http.createServer((req, res) => handle(req, res).catch(e => {
@@ -164,5 +254,5 @@ const srv = http.createServer((req, res) => handle(req, res).catch(e => {
   if (!res.headersSent) json(res, 500, {ok: false, err: "Fehler im Server."}); else res.end();
 }));
 srv.requestTimeout = 20000;
-srv.listen(num(env.PORT, 3000), "0.0.0.0", () => console.log("Standort-Server läuft auf Port " + srv.address().port + (missing.length ? " – EINRICHTUNG FEHLT: " + missing.join(", ") : " – fertig eingerichtet")));
+srv.listen(num(env.PORT, 3000), "0.0.0.0", () => console.log("Standort-Server läuft auf Port " + srv.address().port + (missing.length ? " – EINRICHTUNG FEHLT: " + missing.join(", ") : " – fertig, Google " + (KEY ? "an" : "aus") + ", WiGLE " + (WIGLE ? "an" : "aus"))));
 process.on("SIGTERM", () => srv.close(() => process.exit(0)));

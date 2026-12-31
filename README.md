@@ -15,3 +15,5 @@ deshalb liegt sie hier (GitHub Pages).
   MD5 aus `version.json` und legt die Datei über das Modul auf die SD-Karte des Flippers
   (`apps_data/esp_flasher/`). Aufgespielt wird sie am Flipper mit dem ESP Flasher.
 - Bei einer neuen Version alle drei Dateien hier ersetzen.
+- `standort-server/` ist ein eigener kleiner Server (Railway) für Standort-Abfragen vom Handy. Er gehört nicht zur
+  Fernbedienungs-Seite; Anleitung dort in der README.

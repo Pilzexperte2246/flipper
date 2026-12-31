@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Standort">
+<meta name="theme-color" content="#141210">
+<title>Standort-Abfrage</title>
+<style>
+:root{--bg:#141210;--s1:#1d1a17;--s2:#28241f;--line:rgba(255,240,225,.12);--text:#f4eee7;--muted:#a99e93;--accent:#ff8a1f;--ink:#211000;--good:#5fd38a;--bad:#ff7a6e;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;color-scheme:dark}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;padding:calc(18px + env(safe-area-inset-top)) 16px calc(32px + env(safe-area-inset-bottom));-webkit-text-size-adjust:100%}
+main{max-width:560px;margin:0 auto;display:grid;gap:14px}
+[hidden]{display:none!important}
+h1{font-size:24px;letter-spacing:-.01em}
+h2{font-size:17px;margin-bottom:4px}
+.sub{color:var(--muted);font-size:14px}
+.card{background:var(--s1);border:1px solid var(--line);border-radius:16px;padding:16px;display:grid;gap:12px}
+.card p{color:var(--muted);font-size:15px}
+input,textarea{width:100%;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:11px;padding:12px;font:16px/1.4 inherit}
+textarea{font:16px/1.45 var(--mono);min-height:132px;resize:vertical}
+::placeholder{color:#8a7f75}
+button,.btn{font:600 16px/1.2 inherit;font-family:inherit;color:var(--text);background:var(--s2);border:0;border-radius:11px;min-height:46px;padding:12px 14px;text-align:center;text-decoration:none;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.main{background:var(--accent);color:var(--ink)}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.msg{font-size:15px}.bad{color:var(--bad)}.good{color:var(--good)}
+.pos{font:600 21px/1.3 var(--mono);font-variant-numeric:tabular-nums;overflow-wrap:anywhere;user-select:all;-webkit-user-select:all}
+details{border-top:1px solid var(--line);padding-top:12px}
+summary{cursor:pointer;font-weight:600;font-size:15px;min-height:28px}
+ol{padding-left:22px;color:var(--muted);font-size:15px;display:grid;gap:6px;margin-top:8px}
+ol b{color:var(--text)}
+pre{font:13px/1.45 var(--mono);background:var(--bg);border-radius:11px;padding:12px;overflow:auto;max-height:260px;margin-top:8px}
+.link{background:none;color:var(--muted);font-weight:500;font-size:14px;min-height:44px}
+</style>
+</head>
+<body>
+<main>
+  <header><h1>Standort-Abfrage</h1><div class="sub" id="use">Verbinde …</div></header>
+
+  <section class="card" id="setup" hidden><h2>Server noch nicht eingerichtet</h2><p>Trag das in Railway unter <b>Variables</b> nach und starte neu:</p><div class="bad" id="setupList"></div></section>
+
+  <form class="card" id="login" hidden>
+    <h2>Anmelden</h2>
+    <input id="pw" type="password" autocomplete="current-password" aria-label="Passwort" placeholder="Dein PASSWORT aus Railway">
+    <button class="main" id="loginBtn">Anmelden</button>
+    <div class="msg bad" id="loginMsg" role="alert" hidden></div>
+  </form>
+
+  <section class="card" id="ask" hidden>
+    <div><h2>Google fragen</h2><p>Füge die WLAN-Router aus deiner Umgebung ein. Google berechnet daraus den Ort.</p></div>
+    <textarea id="list" aria-label="Liste der Router" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="ac:86:74:12:34:56  -55&#10;ac:86:74:65:43:21  -71"></textarea>
+    <div class="row"><button type="button" id="paste">Einfügen</button><button type="button" id="demo">Beispiel</button></div>
+    <div class="msg sub" id="count">Noch keine Router.</div>
+    <button class="main" type="button" id="go" disabled>Google fragen</button>
+    <div class="msg bad" id="askMsg" role="alert" hidden></div>
+    <details><summary>Woher bekomme ich die Liste?</summary>
+      <ol>
+        <li>Lade Apples App <b>AirPort-Dienstprogramm</b> aus dem App Store.</li>
+        <li>Öffne in den iPhone-Einstellungen den Eintrag dieser App und schalte den <b>WLAN-Scanner</b> ein.</li>
+        <li>Starte in der App die WLAN-Suche, warte etwa 10 Sekunden und stoppe sie.</li>
+        <li>Tippe auf <b>Teilen</b> und dann <b>Kopieren</b>.</li>
+        <li>Tippe hier auf <b>Einfügen</b>.</li>
+      </ol>
+    </details>
+  </section>
+
+  <section class="card" id="out" hidden aria-live="polite">
+    <h2>Antwort von Google</h2>
+    <div id="hit" hidden>
+      <div class="pos" id="pos"></div>
+      <div class="msg sub" id="acc"></div>
+    </div>
+    <div class="row" id="maps" hidden><a class="btn" id="mapA" target="_blank" rel="noopener">Apple Karten</a><a class="btn" id="mapG" target="_blank" rel="noopener">Google Maps</a></div>
+    <details><summary>Gesendet und empfangen</summary><pre id="raw"></pre></details>
+  </section>
+
+  <section class="card" id="gps" hidden>
+    <div><h2>Handy-GPS</h2><p>Kostet nichts und fragt nicht über den Server. Gut zum Vergleichen.</p></div>
+    <button type="button" id="gpsBtn">Mein GPS abfragen</button>
+    <div class="msg" id="gpsMsg" role="status" hidden></div>
+  </section>
+
+  <button class="link" id="logout" hidden>Abmelden</button>
+</main>
+<script>
+(() => {
+  "use strict";
+  const $ = id => document.getElementById(id), show = (id, on) => { $(id).hidden = !on; };
+  let aps = [], fix = null, gps = null, busy = false;
+
+  async function api(path, body) {
+    let r;
+    try {
+      r = await fetch(path, body === undefined ? {} : {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)});
+      const j = await r.json(); j.http = r.status; return j;
+    } catch (e) { return {ok: false, http: 0, err: "Der Server ist nicht erreichbar. Prüf dein Internet."}; }
+  }
+  function msg(id, t, good) { const e = $(id); e.textContent = t || ""; e.hidden = !t; e.classList.toggle("bad", !good); }
+  function usage(u) {
+    if (u) $("use").textContent = "Heute " + u.day + " von " + u.dayMax + " · Monat " + u.month + " von " + u.monthMax + " (seit Serverstart am " +
+      new Date(u.since).toLocaleDateString("de-DE", {day: "numeric", month: "numeric"}) + ")";
+  }
+  function view(on) { show("login", !on); for (const i of ["ask", "gps", "logout"]) show(i, on); if (!on) { show("out", false); $("use").textContent = "Fragt Google, wo ein Ort liegt"; } }
+
+  /* Aus beliebigem Text (AirPort-Export, JSON, von Hand) Router-Adressen und die Signalstärke dahinter lesen */
+  function parse(t) {
+    const re = /(?:^|[^0-9a-f:])((?:[0-9a-f]{1,2}[:-]){5}[0-9a-f]{1,2})(?![0-9a-f:])/gi, hits = [], m = new Map();
+    for (let x; (x = re.exec(t));) hits.push({mac: x[1], end: re.lastIndex, start: x.index});
+    hits.forEach((h, i) => {
+      const rest = t.slice(h.end, i + 1 < hits.length ? hits[i + 1].start : t.length).slice(0, 200);
+      const s = /(?:^|[^0-9])-(\d{2,3})(?!\d)/.exec(rest), v = s && +s[1] <= 128 ? -s[1] : null;
+      const mac = h.mac.toLowerCase().split(/[:-]/).map(p => p.padStart(2, "0")).join(":"); // iOS lässt führende Nullen weg
+      if (!m.has(mac) || (v !== null && (m.get(mac) === null || v > m.get(mac)))) m.set(mac, v);
+    });
+    return [...m].map(([mac, rssi]) => ({mac, rssi}));
+  }
+  const usable = a => !(parseInt(a.mac.slice(0, 2), 16) & 3) && !a.mac.startsWith("00:00:5e") && a.mac !== "00:00:00:00:00:00";
+  function count() {
+    aps = parse($("list").value);
+    const n = aps.filter(usable).length, bad = aps.length - n;
+    $("count").textContent = !aps.length ? ($("list").value.trim() ? "Keine Router-Adresse erkannt. Sie sieht so aus: ac:86:74:12:34:56" : "Noch keine Router.")
+      : n + " Router brauchbar" + (bad ? ", " + bad + " nicht (keine feste Adresse)" : "") + (n < 2 ? ". Google braucht mindestens 2." : ".");
+    $("go").disabled = busy || n < 2;
+  }
+  function meters(a, b) {
+    const R = Math.PI / 180, h = Math.sin((b.lat - a.lat) * R / 2) ** 2 + Math.cos(a.lat * R) * Math.cos(b.lat * R) * Math.sin((b.lng - a.lng) * R / 2) ** 2;
+    const d = 12742000 * Math.asin(Math.sqrt(h));
+    return d < 1000 ? Math.round(d) + " m" : (d / 1000).toLocaleString("de-DE", {maximumFractionDigits: 1}) + " km";
+  }
+  const co = p => p.lat.toFixed(6) + ", " + p.lng.toFixed(6);
+  function render() {
+    if (fix) {
+      const ll = fix.lat.toFixed(6) + "," + fix.lng.toFixed(6);
+      $("pos").textContent = co(fix);
+      $("acc").textContent = (fix.acc ? "auf etwa " + fix.acc.toLocaleString("de-DE") + " m genau" : "Genauigkeit unbekannt") + (gps ? " · " + meters(fix, gps) + " neben deinem GPS" : "");
+      $("mapA").href = "https://maps.apple.com/?ll=" + ll + "&q=" + encodeURIComponent("Google-Ortung");
+      $("mapG").href = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(ll);
+    }
+    show("hit", !!fix); show("maps", !!fix);
+  }
+
+  $("login").addEventListener("submit", async e => {
+    e.preventDefault(); $("loginBtn").disabled = true; msg("loginMsg", "");
+    const j = await api("/api/login", {pw: $("pw").value});
+    $("loginBtn").disabled = false;
+    if (!j.ok) return msg("loginMsg", j.err);
+    $("pw").value = ""; view(true); usage(j.usage);
+  });
+  $("logout").addEventListener("click", async () => { const j = await api("/api/logout", {}); if (j.ok) { fix = gps = null; $("list").value = ""; count(); msg("gpsMsg", ""); view(false); } });
+  $("list").addEventListener("input", count);
+  $("paste").addEventListener("click", async () => {
+    try { $("list").value = await navigator.clipboard.readText(); msg("askMsg", ""); count(); }
+    catch (e) { $("list").focus(); msg("askMsg", "Halte den Finger auf das Feld und tippe auf „Einsetzen“."); }
+  });
+  /* Beispiel-Router aus Googles Anleitung */
+  $("demo").addEventListener("click", () => { $("list").value = "3c:37:86:5d:75:d4  -35\n30:86:2d:c4:29:d0  -35"; msg("askMsg", ""); count(); });
+  $("go").addEventListener("click", async () => {
+    busy = true; count(); $("go").textContent = "Frage Google …"; msg("askMsg", "");
+    const j = await api("/api/ort", {aps});
+    busy = false; $("go").textContent = "Google fragen"; count(); usage(j.usage);
+    if (j.http === 401) { view(false); return msg("loginMsg", j.err); }
+    fix = j.ok ? {lat: j.lat, lng: j.lng, acc: j.acc} : null;
+    if (!j.ok) msg("askMsg", j.err);
+    show("out", !!j.request);
+    if (j.request) $("raw").textContent = "Gesendet:\n" + JSON.stringify(j.request, null, 1) + "\n\nEmpfangen:\n" + (j.response ? JSON.stringify(j.response, null, 1) : "nichts");
+    render();
+    if (j.ok) $("out").scrollIntoView({behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "nearest"});
+  });
+  $("gpsBtn").addEventListener("click", () => {
+    if (!navigator.geolocation) return msg("gpsMsg", "Dieser Browser hat kein GPS.");
+    $("gpsBtn").disabled = true; msg("gpsMsg", "Suche …", true);
+    navigator.geolocation.getCurrentPosition(p => {
+      gps = {lat: p.coords.latitude, lng: p.coords.longitude}; $("gpsBtn").disabled = false;
+      msg("gpsMsg", co(gps) + " · auf etwa " + Math.round(p.coords.accuracy).toLocaleString("de-DE") + " m genau", true); render();
+    }, e => { $("gpsBtn").disabled = false; msg("gpsMsg", e.code === 1 ? "Erlaube dieser Seite in den iPhone-Einstellungen den Standort." : "Gerade kein GPS-Empfang. Versuch es noch einmal."); },
+    {enableHighAccuracy: true, timeout: 20000, maximumAge: 0});
+  });
+
+  function handover() {
+    const m = /^#l=([0-9a-f:,\-]{1,6000})$/i.exec(location.hash);
+    if (!m) return;
+    history.replaceState(null, "", location.pathname);
+    $("list").value = m[1].split(",").map(z => { const i = z.lastIndexOf("-"); return i < 0 ? z : z.slice(0, i) + "  " + z.slice(i); }).join("\n");
+    count(); msg("askMsg", "");
+  }
+  window.addEventListener("hashchange", handover); handover();
+
+  (async () => {
+    const s = await api("/api/status");
+    if (s.err) { $("use").textContent = s.err; return; }
+    if (s.setup.length) { $("use").textContent = "Fast fertig"; $("setupList").textContent = s.setup.join(" · "); return show("setup", true); }
+    view(s.login); usage(s.usage);
+  })();
+})();
+</script>
+</body>
+</html>

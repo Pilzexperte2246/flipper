@@ -19,5 +19,5 @@ Die Schlüssel stehen nur auf dem Server (Railway → *Variables*), nie hier und
 | `GRENZE_MONAT` | … und im Monat (ab Werk 1000) |
 
 Railway: neuer Dienst aus diesem Repository, *Root Directory* `/standort-server`, Variablen eintragen, unter
-*Networking* eine Domain erzeugen. Die Zähler beginnen bei jedem Neustart bei 0. Standorte und Router werden
-weder gespeichert noch protokolliert.
+*Networking* eine Domain erzeugen. Die Zähler beginnen bei jedem Neustart bei 0. Standorte, Router und Namen
+werden nicht protokolliert. Antworten von WiGLE bleiben bis zum Neustart im Arbeitsspeicher, um Abfragen zu sparen.

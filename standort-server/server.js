@@ -9,7 +9,8 @@
  *   WIGLE_TOKEN     nur für die Suche nach WLAN-Namen: „API-Name:API-Token“ aus dem eigenen WiGLE-Konto
  *   GRENZE_WIGLE    höchstens so viele WiGLE-Abfragen am Tag (ab Werk 20; WiGLE selbst erlaubt neuen Konten oft weniger)
  *
- * Gespeichert oder protokolliert wird kein Standort und kein Router. */
+ * Protokolliert wird kein Standort, kein Router und kein WLAN-Name. Nur die Antworten von WiGLE bleiben bis zum nächsten
+ * Neustart im Arbeitsspeicher, weil neue Konten dort nur etwa 5 Abfragen am Tag haben. */
 const http = require("node:http"), fs = require("node:fs"), path = require("node:path"), crypto = require("node:crypto");
 
 const env = process.env;
@@ -169,13 +170,23 @@ async function checkWigle() {
     if (r.ok) wigleBad = ""; else if (r.status === 401 || r.status === 403) wigleBad ||= "WiGLE kennt dieses Token nicht. Kopiere den Wert neben „Encoded for use“ noch einmal.";
   } catch (e) { console.error("WiGLE-Token: nicht prüfbar,", e.name); }
 }
+/* Schon beantwortete Fragen nicht noch einmal stellen: So geht eine Suche, die am Tageslimit hängen blieb, am nächsten Tag dort weiter */
+const answers = new Map(), KEEP = 30 * 86400e3;
+const askKey = (name, box) => name.toLowerCase() + "|" + (box ? box.map(x => x.toFixed(4)).join() : "");
+function answered(name, box) { const a = answers.get(askKey(name, box)); return a && Date.now() - a.t < KEEP ? a.w : null; }
 async function wigle(name, box) {
+  const w = await askWigle(name, box);
+  if (answers.size >= 500) answers.delete(answers.keys().next().value);
+  answers.set(askKey(name, box), {t: Date.now(), w});
+  return w;
+}
+async function askWigle(name, box) {
   const q = new URLSearchParams({ssid: name, onlymine: "false", freenet: "false", paynet: "false"});
   if (box) ["latrange1", "latrange2", "longrange1", "longrange2"].forEach((k, i) => q.set(k, box[i].toFixed(6)));
   used.wigle++;
   const r = await fetch(WIGLE_URL + "?" + q, {headers: WIGLE_HEAD, signal: AbortSignal.timeout(15000), redirect: "error"});
   const j = await r.json().catch(() => ({}));
-  if (r.status === 429 || /too many/i.test(j.message || "")) throw {say: "WiGLE erlaubt heute keine weiteren Abfragen. Neue Konten dürfen nur wenige am Tag. Versuch es morgen wieder."};
+  if (r.status === 429 || /too many/i.test(j.message || "")) throw {say: "WiGLE erlaubt heute keine weiteren Abfragen. Neue Konten dürfen nur wenige am Tag. Such morgen mit denselben Namen noch einmal, dann geht es hier weiter."};
   if (r.status === 401 || r.status === 403) { console.error("WiGLE lehnt ab:", r.status, String(j.message || "").slice(0, 80)); throw {say: denied(r.status)}; }
   if (!r.ok || j.success === false || !Array.isArray(j.results)) { console.error("WiGLE-Fehler:", r.status); throw {say: "WiGLE hat nicht richtig geantwortet. Versuch es später noch einmal."}; }
   const hits = j.results.filter(h => String(h.ssid || "").toLowerCase() === name.toLowerCase() && Number.isFinite(h.trilat) && Number.isFinite(h.trilong) && (h.trilat || h.trilong))
@@ -196,35 +207,43 @@ async function find(list, area) {
   if (searching) return [429, {ok: false, err: "Es läuft schon eine Suche. Warte kurz."}];
   searching = true;
   const base = AREA[area === "welt" ? "welt" : "dach"], hits = [], asked = new Map(), dead = [], local = new Set();
-  let n = 0;
+  let n = 0, round = 0;
+  const unknown = () => names.filter(x => asked.get(x) === true && !hits.some(h => h.name === x)).length; // im ganzen Gebiet nicht bei WiGLE
   try {
-    for (;; n++) {
+    for (;; round++) {
       const pl = places(hits), top = pl[0];
       if (top && top.n >= NAMES_MIN && !(pl[1] && pl[1].n === top.n)) {
         const k = top.near, lat = k.reduce((s, h) => s + h.lat, 0) / k.length, lng = k.reduce((s, h) => s + h.lng, 0) / k.length;
         return [200, {ok: true, lat, lng, acc: Math.max(50, Math.round(Math.max(...k.map(h => dist({lat, lng}, h))))), match: top.n, names: names.length, asked: n, bad}];
       }
-      if (n >= ASK_MAX) break;
+      if (n >= ASK_MAX || round > 60) break;
+      if (names.length - unknown() < NAMES_MIN) return [404, {ok: false, bad, asked: n, err: "WiGLE kennt " + unknown() + " von " + names.length + " Namen nicht. Damit können keine " + NAMES_MIN + " mehr zusammenpassen. Nimm mehr Namen oder die Router-Adressen."}];
       usage();
-      if (used.wigle >= LIMIT.wigle) return [429, {ok: false, err: "Tagesgrenze für WiGLE erreicht (" + LIMIT.wigle + "). Sie steht in Railway unter GRENZE_WIGLE."}];
-      /* Kandidat: zwei Namen beieinander, oder ein Name, den es nur an höchstens zwei Stellen gibt. Dort gezielt nach weiteren suchen */
+      const full = used.wigle >= LIMIT.wigle;
+      /* Seltene Namen zuerst im ganzen Gebiet: Das zeigt mit einer Abfrage, wo es sie gibt, und auch, ob es sie gar nicht gibt.
+         Häufige Namen danach nur dort, wo schon zwei beieinander liegen oder ein Name höchstens zwei Stellen hat. */
+      const first = names.find(x => !asked.has(x) && rare(x) >= 8);
       let step = null;
-      for (const c of pl.filter(x => x.n > 1 || pl.length <= 2)) {
+      if (!first) for (const c of pl.filter(x => x.n > 1 || pl.length <= 2)) {
         const key = c.c.lat.toFixed(3) + c.c.lng.toFixed(3);
         if (dead.filter(d => d === key).length >= 3) continue;
         const nm = names.find(x => !local.has(key + x) && !(asked.get(x) === true) && !c.near.some(h => h.name === x));
         if (nm) { step = {nm, key, box: [c.c.lat - .006, c.c.lat + .006, c.c.lng - .009, c.c.lng + .009]}; break; }
       }
-      const next = step ? step.nm : names.find(x => !asked.has(x));
+      const next = first || (step ? step.nm : names.find(x => !asked.has(x)));
       if (!next) break;
-      const w = await wigle(next, step ? step.box : base);
+      const box = step ? step.box : base; let w = answered(next, box);
+      if (!w) {
+        if (full) return [429, {ok: false, err: "Tagesgrenze für WiGLE erreicht (" + LIMIT.wigle + "). Sie steht in Railway unter GRENZE_WIGLE."}];
+        n++; w = await wigle(next, box);
+      }
       if (step) { local.add(step.key + next); if (!w.hits.length) dead.push(step.key); hits.push(...w.hits); }
       else { asked.set(next, w.all); if (w.all) hits.push(...w.hits); } // zu häufig: erst in der Nähe eines Kandidaten brauchbar
     }
     const m = (places(hits)[0] || {n: 0}).n;
     return [404, {ok: false, bad, asked: n, err: m < 2 ? "WiGLE kennt an keiner Stelle mehrere dieser Namen." : "Nur " + m + " Namen passen zusammen. Das ist zu unsicher für einen Ort. Mit mehr Namen klappt es eher."}];
   } catch (e) {
-    if (e && e.say) return [502, {ok: false, err: e.say, asked: n + 1}];
+    if (e && e.say) return [502, {ok: false, err: e.say, asked: n}];
     console.error("WiGLE nicht erreichbar:", e.name);
     return [502, {ok: false, err: "WiGLE ist gerade nicht erreichbar. Versuch es später noch einmal."}];
   } finally { searching = false; }

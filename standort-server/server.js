@@ -17,7 +17,18 @@ const num = (v, d) => (/^\d{1,6}$/.test(v || "") ? Number(v) : d);
 const KEY = (env.GOOGLE_API_KEY || "").trim();
 const PW = (env.PASSWORT || "").trim();
 const LIMIT = {day: num(env.GRENZE_TAG, 50), month: num(env.GRENZE_MONAT, 1000), wigle: num(env.GRENZE_WIGLE, 20)};
-const WIGLE = (t => (t.includes(":") ? Buffer.from(t.replace(/\s*:\s*/, ":")).toString("base64") : t))((env.WIGLE_TOKEN || "").trim().replace(/^Basic\s+/i, ""));
+/* Das Token darf in jeder Form drinstehen, die WiGLE anzeigt: „Encoded for use“, die Header- oder curl-Zeile, API-Name:API-Token */
+const TOKEN = (raw => {
+  const t = raw.trim().replace(/^["'„“]+|["'“”]+$/g, "").trim();
+  if (!t) return {use: "", bad: ""};
+  const plain = /(AID[0-9A-Za-z]+)\s*[:\s]\s*([0-9A-Za-z]{8,})/.exec(t);
+  if (plain) return {use: Buffer.from(plain[1] + ":" + plain[2]).toString("base64"), bad: ""};
+  const code = ((/Basic\s+([0-9A-Za-z+/=_-]+)/i.exec(t) || [])[1] || t).replace(/\s+/g, ""), open = Buffer.from(code, "base64").toString("latin1");
+  if (/^[\x21-\x7e]+:[\x21-\x7e]+$/.test(open)) return {use: Buffer.from(open, "latin1").toString("base64"), bad: open.startsWith("AID") ? "" : "Darin steckt kein API-Name (der beginnt mit AID)."};
+  return {use: code, bad: /^AID[0-9A-Za-z]+$/.test(t) ? "Das ist nur der API-Name. Nimm den Wert neben „Encoded for use“." : /^[0-9a-f]{20,}$/i.test(t) ? "Das ist nur das API-Token. Nimm den Wert neben „Encoded for use“." : "Das ist nicht der ganze Wert neben „Encoded for use“."};
+})(env.WIGLE_TOKEN || "");
+const WIGLE = TOKEN.use;
+let wigleBad = TOKEN.bad;
 const WIGLE_URL = env.WIGLE_URL || "https://api.wigle.net/api/v2/network/search"; // andere Adresse nur für den Test
 const GOOGLE = env.GOOGLE_URL || "https://www.googleapis.com/geolocation/v1/geolocate"; // andere Adresse nur für den Test
 const PW_MIN = 12, AP_MAX = 20, COOKIE_DAYS = 180;
@@ -141,19 +152,31 @@ function rare(n) { // je höher, desto seltener dürfte der Name sein
 function cleanNames(l) {
   const m = new Map(); let bad = 0;
   for (const x of Array.isArray(l) ? l.slice(0, 200) : []) {
-    const n = typeof x === "string" ? x.trim() : "";
+    const n = typeof x === "string" ? x.trim().replace(/[\u2010-\u2015\u2212]/g, "-").replace(/[\u2018\u2019]/g, "'") : ""; // iPhone macht aus - und ' gern Schmuckzeichen
     if (n.length < 2 || Buffer.byteLength(n) > 32 || /[\u0000-\u001f%]/.test(n) || USELESS.test(n)) bad++; else m.set(n.toLowerCase(), n);
   }
   return {bad, names: [...m.values()].sort((a, b) => rare(b) - rare(a)).slice(0, 15)};
+}
+const WIGLE_HEAD = {Authorization: "Basic " + WIGLE, Accept: "application/json", "User-Agent": "standort-server (privat)"};
+const denied = st => "WiGLE lehnt die Anmeldung ab (" + st + "). " + (wigleBad || "Kopiere in Railway bei WIGLE_TOKEN noch einmal den ganzen Wert neben „Encoded for use“.");
+/* Beim Start einmal fragen, ob das Token gilt: das eigene Profil, keine Suche */
+async function checkWigle() {
+  if (!WIGLE || !/network\/search$/.test(WIGLE_URL)) return;
+  try {
+    const r = await fetch(WIGLE_URL.replace(/network\/search$/, "profile/user"), {headers: WIGLE_HEAD, signal: AbortSignal.timeout(15000), redirect: "error"});
+    const j = await r.json().catch(() => ({}));
+    console.log("WiGLE-Token: " + (r.ok && j.success !== false ? "gilt" : "abgelehnt (" + r.status + (j.message ? ", " + String(j.message).slice(0, 80) : "") + ")") + (TOKEN.bad ? " – " + TOKEN.bad : ", Form in Ordnung"));
+    if (r.ok) wigleBad = ""; else if (r.status === 401 || r.status === 403) wigleBad ||= "WiGLE kennt dieses Token nicht. Kopiere den Wert neben „Encoded for use“ noch einmal.";
+  } catch (e) { console.error("WiGLE-Token: nicht prüfbar,", e.name); }
 }
 async function wigle(name, box) {
   const q = new URLSearchParams({ssid: name, onlymine: "false", freenet: "false", paynet: "false"});
   if (box) ["latrange1", "latrange2", "longrange1", "longrange2"].forEach((k, i) => q.set(k, box[i].toFixed(6)));
   used.wigle++;
-  const r = await fetch(WIGLE_URL + "?" + q, {headers: {Authorization: "Basic " + WIGLE, Accept: "application/json"}, signal: AbortSignal.timeout(15000), redirect: "error"});
+  const r = await fetch(WIGLE_URL + "?" + q, {headers: WIGLE_HEAD, signal: AbortSignal.timeout(15000), redirect: "error"});
   const j = await r.json().catch(() => ({}));
   if (r.status === 429 || /too many/i.test(j.message || "")) throw {say: "WiGLE erlaubt heute keine weiteren Abfragen. Neue Konten dürfen nur wenige am Tag. Versuch es morgen wieder."};
-  if (r.status === 401 || r.status === 403) throw {say: "WiGLE lehnt die Anmeldung ab. Prüfe WIGLE_TOKEN in Railway."};
+  if (r.status === 401 || r.status === 403) { console.error("WiGLE lehnt ab:", r.status, String(j.message || "").slice(0, 80)); throw {say: denied(r.status)}; }
   if (!r.ok || j.success === false || !Array.isArray(j.results)) { console.error("WiGLE-Fehler:", r.status); throw {say: "WiGLE hat nicht richtig geantwortet. Versuch es später noch einmal."}; }
   const hits = j.results.filter(h => String(h.ssid || "").toLowerCase() === name.toLowerCase() && Number.isFinite(h.trilat) && Number.isFinite(h.trilong) && (h.trilat || h.trilong))
     .map(h => ({name, lat: h.trilat, lng: h.trilong}));
@@ -229,7 +252,7 @@ function read(req) {
 async function handle(req, res) {
   const p = new URL(req.url, "http://x").pathname;
   if (req.method === "GET" && p === "/") { res.writeHead(200, {...HEAD, "Content-Type": "text/html; charset=utf-8"}); return res.end(PAGE); }
-  if (req.method === "GET" && p === "/api/status") { const l = loggedIn(req); return json(res, 200, {setup: missing, login: l, google: l && !!KEY, wigle: l && !!WIGLE, usage: l ? usage() : null}); }
+  if (req.method === "GET" && p === "/api/status") { const l = loggedIn(req); return json(res, 200, {setup: missing, login: l, google: l && !!KEY, wigle: l && !!WIGLE, wigleBad: l ? wigleBad : "", usage: l ? usage() : null}); }
   if (req.method !== "POST" || !["/api/login", "/api/logout", "/api/ort", "/api/namen"].includes(p)) return json(res, 404, {ok: false, err: "Gibt es hier nicht."});
   /* application/json kann keine fremde Website ohne Rückfrage schicken; dazu SameSite=Strict am Cookie */
   if (!/^application\/json\b/.test(req.headers["content-type"] || "")) return json(res, 415, {ok: false, err: "Nur JSON."});
@@ -244,7 +267,7 @@ async function handle(req, res) {
     if (blocked(ip)) return json(res, 429, {ok: false, err: "Zu viele falsche Versuche. Warte 15 Minuten."});
     if (!b || typeof b.pw !== "string" || !same(b.pw.trim(), PW)) { failed(ip); return json(res, 403, {ok: false, err: "Das Passwort stimmt nicht."}); }
     const t = String(Math.floor(Date.now() / 1000) + COOKIE_DAYS * 86400);
-    return json(res, 200, {ok: true, google: !!KEY, wigle: !!WIGLE, usage: usage()}, {"Set-Cookie": "sitzung=" + t + "." + mac(t) + "; Path=/; Max-Age=" + COOKIE_DAYS * 86400 + "; HttpOnly; SameSite=Strict" + secure});
+    return json(res, 200, {ok: true, google: !!KEY, wigle: !!WIGLE, wigleBad, usage: usage()}, {"Set-Cookie": "sitzung=" + t + "." + mac(t) + "; Path=/; Max-Age=" + COOKIE_DAYS * 86400 + "; HttpOnly; SameSite=Strict" + secure});
   }
   const [code, out] = p === "/api/namen" ? await find(b && b.names, b && b.area) : await ask(b && b.aps);
   json(res, code, {...out, usage: usage()});
@@ -255,4 +278,5 @@ const srv = http.createServer((req, res) => handle(req, res).catch(e => {
 }));
 srv.requestTimeout = 20000;
 srv.listen(num(env.PORT, 3000), "0.0.0.0", () => console.log("Standort-Server läuft auf Port " + srv.address().port + (missing.length ? " – EINRICHTUNG FEHLT: " + missing.join(", ") : " – fertig, Google " + (KEY ? "an" : "aus") + ", WiGLE " + (WIGLE ? "an" : "aus"))));
+checkWigle();
 process.on("SIGTERM", () => srv.close(() => process.exit(0)));

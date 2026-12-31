@@ -18,10 +18,10 @@ h2{font-size:17px;margin-bottom:4px}
 .sub{color:var(--muted);font-size:14px}
 .card{background:var(--s1);border:1px solid var(--line);border-radius:16px;padding:16px;display:grid;gap:12px}
 .card p{color:var(--muted);font-size:15px}
-input,textarea{width:100%;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:11px;padding:12px;font:16px/1.4 inherit}
+input,textarea{width:100%;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:11px;padding:12px;font-family:inherit;font-size:16px;line-height:1.4}
 textarea{font:16px/1.45 var(--mono);min-height:132px;resize:vertical}
 ::placeholder{color:#8a7f75}
-button,.btn{font:600 16px/1.2 inherit;font-family:inherit;color:var(--text);background:var(--s2);border:0;border-radius:11px;min-height:46px;padding:12px 14px;text-align:center;text-decoration:none;display:flex;align-items:center;justify-content:center;cursor:pointer}
+button,.btn{font-family:inherit;font-size:16px;font-weight:600;line-height:1.2;color:var(--text);background:var(--s2);border:0;border-radius:11px;min-height:46px;padding:12px 14px;text-align:center;text-decoration:none;display:flex;align-items:center;justify-content:center;cursor:pointer}
 .main{background:var(--accent);color:var(--ink)}
 button:disabled{opacity:.45;cursor:default}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
@@ -36,7 +36,7 @@ pre{font:13px/1.45 var(--mono);background:var(--bg);border-radius:11px;padding:1
 .seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--bg);border-radius:12px;padding:4px}
 .seg button{background:none;color:var(--muted);min-height:44px;font-size:15px}
 .seg button[aria-pressed=true]{background:var(--s2);color:var(--text)}
-select{width:100%;min-height:46px;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:11px;padding:0 12px;font:16px inherit;font-family:inherit}
+select{width:100%;min-height:46px;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:11px;padding:0 12px;font-family:inherit;font-size:16px;-webkit-appearance:none;appearance:none}
 .link{background:none;color:var(--muted);font-weight:500;font-size:14px;min-height:44px}
 </style>
 </head>
@@ -58,7 +58,7 @@ select{width:100%;min-height:46px;background:var(--bg);color:var(--text);border:
     <p id="intro"></p>
     <textarea id="list" aria-label="Liste der Router" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="ac:86:74:12:34:56  -55&#10;ac:86:74:65:43:21  -71"></textarea>
     <div class="row"><button type="button" id="paste">Einfügen</button><button type="button" id="demo">Beispiel</button></div>
-    <select id="area" aria-label="Wo suchen?" hidden><option value="dach">In Deutschland, Österreich und der Schweiz</option><option value="welt">Weltweit</option></select>
+    <select id="area" aria-label="Wo suchen?" hidden><option value="dach">Deutschland, Österreich, Schweiz</option><option value="welt">Weltweit</option></select>
     <div class="msg sub" id="count">Noch keine Router.</div>
     <button class="main" type="button" id="go" disabled>Google fragen</button>
     <div class="msg bad" id="askMsg" role="alert" hidden></div>
@@ -105,7 +105,7 @@ select{width:100%;min-height:46px;background:var(--bg);color:var(--text);border:
 (() => {
   "use strict";
   const $ = id => document.getElementById(id), show = (id, on) => { $(id).hidden = !on; };
-  let aps = [], names = [], mode = "a", google = true, wigle = false, fix = null, gps = null, busy = false;
+  let aps = [], names = [], mode = "a", google = true, wigle = false, wigleBad = "", fix = null, gps = null, busy = false;
   const text = {a: "", n: ""};
 
   async function api(path, body) {
@@ -152,14 +152,14 @@ select{width:100%;min-height:46px;background:var(--bg);color:var(--text);border:
     $("mA").setAttribute("aria-pressed", m === "a"); $("mN").setAttribute("aria-pressed", m === "n");
     for (const i of ["area", "keep", "howN"]) show(i, m === "n"); show("howA", m === "a"); show("demo", m === "a"); $("paste").parentElement.style.gridTemplateColumns = m === "n" ? "1fr" : "";
     $("intro").textContent = m === "a" ? (google ? "Füge die Router-Adressen aus deiner Umgebung ein. Google berechnet daraus den Ort." : "Hierfür fehlt noch GOOGLE_API_KEY in Railway.")
-      : "Ein WLAN-Name pro Zeile. " + (wigle ? "Das ist ungenauer als mit Adressen und findet nicht jeden Ort." : "Gemerkte Orte gehen sofort. Für neue Orte fehlt noch WIGLE_TOKEN in Railway.");
+      : "Ein WLAN-Name pro Zeile. " + (wigleBad ? "Mit WIGLE_TOKEN in Railway stimmt etwas nicht: " + wigleBad : wigle ? "Das ist ungenauer als mit Adressen und findet nicht jeden Ort." : "Gemerkte Orte gehen sofort. Für neue Orte fehlt noch WIGLE_TOKEN in Railway.");
     $("list").placeholder = m === "a" ? "ac:86:74:12:34:56  -55\nac:86:74:65:43:21  -71" : "WLAN-482913\nCasa Bianca\nFRITZ!Box 7590 AB";
     $("list").setAttribute("aria-label", m === "a" ? "Liste der Router" : "Liste der WLAN-Namen");
     $("go").textContent = m === "a" ? "Google fragen" : "Ort suchen"; msg("askMsg", ""); count();
   }
   function count() {
     if (mode === "n") {
-      names = [...new Map($("list").value.split("\n").map(x => x.trim()).filter(Boolean).map(x => [x.toLowerCase(), x])).values()];
+      names = [...new Map($("list").value.split("\n").map(x => x.trim().replace(/[\u2010-\u2015\u2212]/g, "-").replace(/[\u2018\u2019]/g, "'")).filter(Boolean).map(x => [x.toLowerCase(), x])).values()];
       $("count").textContent = !names.length ? "Noch keine Namen." : names.length + (names.length === 1 ? " Name" : " Namen") + (names.length < 3 ? ". Es braucht mindestens 3." : ".");
       $("go").disabled = busy || names.length < 3; $("keep").disabled = busy || names.length < 3; return;
     }
@@ -191,7 +191,7 @@ select{width:100%;min-height:46px;background:var(--bg);color:var(--text);border:
     const j = await api("/api/login", {pw: $("pw").value});
     $("loginBtn").disabled = false;
     if (!j.ok) return msg("loginMsg", j.err);
-    $("pw").value = ""; google = j.google; wigle = j.wigle; view(true); usage(j.usage); setMode(!google && wigle ? "n" : mode);
+    $("pw").value = ""; google = j.google; wigle = j.wigle; wigleBad = j.wigleBad; view(true); usage(j.usage); setMode(!google && wigle ? "n" : mode);
   });
   $("logout").addEventListener("click", async () => { const j = await api("/api/logout", {}); if (j.ok) { fix = gps = null; text.a = text.n = $("list").value = ""; count(); msg("gpsMsg", ""); view(false); } });
   $("list").addEventListener("input", count);
@@ -264,7 +264,7 @@ select{width:100%;min-height:46px;background:var(--bg);color:var(--text);border:
     const s = await api("/api/status");
     if (s.err) { $("use").textContent = s.err; return; }
     if (s.setup.length) { $("use").textContent = "Fast fertig"; $("setupList").textContent = s.setup.join(" · "); return show("setup", true); }
-    if (s.login) { google = s.google; wigle = s.wigle; } view(s.login); usage(s.usage); setMode(s.login && !google && wigle ? "n" : mode);
+    if (s.login) { google = s.google; wigle = s.wigle; wigleBad = s.wigleBad; } view(s.login); usage(s.usage); setMode(s.login && !google && wigle ? "n" : mode);
   })();
 })();
 </script>
